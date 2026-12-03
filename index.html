@@ -144,7 +144,8 @@ b.addEventListener("click",()=>play(m));return b;}
 function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
-function buildTvFilters(){}\nfunction buildTv(){}
+function buildTvFilters(){}
+function buildTv(){}
 function play(item){if(item.type==="embed"||item.type==="archive"){$("embedNotice").classList.add("on");pendingItem=item;return;}startPlayback(item);}
 $("noticeCancel").addEventListener("click",()=>{$("embedNotice").classList.remove("on");pendingItem=null;});
 $("noticeGo").addEventListener("click",()=>{const x=pendingItem;pendingItem=null;$("embedNotice").classList.remove("on");if(x)startPlayback(x);});
