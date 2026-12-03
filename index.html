@@ -22,7 +22,7 @@ h1{margin:0;font-size:1.8rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .card{background:#2c4160;border-radius:20px;overflow:hidden;text-align:left;padding:0;min-width:0}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#3a5278}
-.card .poster-placeholder{aspect-ratio:3/4;background:#3a5278;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.card .poster-placeholder{aspect-ratio:3/4;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:18px 12px;text-align:center;overflow:hidden;background:linear-gradient(145deg,#8b5e34,#253858 58%,#111827)}.card:nth-child(2n) .poster-placeholder{background:linear-gradient(145deg,#a44a3f,#293b5f 60%,#111827)}.card:nth-child(3n) .poster-placeholder{background:linear-gradient(145deg,#557c70,#26344b 60%,#111827)}.poster-placeholder:before{content:"✦";position:absolute;top:12%;font-size:5rem;opacity:.22}.poster-placeholder b{position:relative;font-size:1.15rem;line-height:1.15;text-shadow:0 2px 8px #000;letter-spacing:.02em}
 .card span{display:block;padding:12px;font-weight:700;font-size:1.15rem;line-height:1.2}
 .card small{display:block;padding:0 12px 12px;font-size:.8rem;opacity:.8}
 .card.ch{padding:28px 16px;text-align:center;font-size:1.4rem;font-weight:700;background:#2c6a8c}
@@ -38,7 +38,7 @@ h1{margin:0;font-size:1.8rem}
 .bar .exit{background:#fff}
 #msg{position:absolute;top:38%;left:5%;right:5%;text-align:center;font-size:1.3rem;line-height:1.4;z-index:1;pointer-events:none}
 #player.iframe-mode .bar{background:linear-gradient(transparent,rgba(0,0,0,.75))}
-#player.iframe-mode #btnBack,#player.iframe-mode #btnPlay{display:none!important}
+#player.iframe-mode #btnBack,#player.iframe-mode #btnPlay{display:none!important}#player.iframe-mode iframe{top:68px;bottom:78px;height:calc(100% - 146px)}#embedHeader{display:none;position:absolute;z-index:3;top:0;left:0;right:0;min-height:68px;padding:10px 14px;background:#1b2a41;align-items:center;gap:12px}#player.iframe-mode #embedHeader{display:flex}#embedHeader button{background:#fff;color:#1b2a41;border-radius:12px;padding:10px 16px;font-weight:700;font-size:1rem}#embedTitle{font-size:1rem;font-weight:700;line-height:1.2}.notice{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}.notice.on{display:flex}.notice-box{max-width:520px;width:100%;background:#fff;color:#1b2a41;border-radius:22px;padding:24px;box-shadow:0 10px 40px #000}.notice-box h2{margin:0 0 12px;font-size:1.35rem}.notice-box p{font-size:1rem;line-height:1.4;margin:0 0 18px}.notice-actions{display:flex;gap:10px}.notice-actions button{flex:1;padding:15px 10px;border-radius:14px;font-weight:700;font-size:1rem}.notice-go{background:#f2b705;color:#1b2a41}.notice-cancel{background:#e8edf3;color:#1b2a41}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card span{font-size:1rem}.bar button{font-size:1.05rem;padding:18px 5px}}
 </style>
 </head>
@@ -57,7 +57,9 @@ h1{margin:0;font-size:1.8rem}
   <p class="hint">Каналы со встроенным плеером откроются здесь. Если у канала пока нет разрешённого встроенного плеера, сайт честно предупредит об этом.</p>
   <div class="grid" id="tvGrid"></div>
 </div>
+<div id="embedNotice" class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="notice-box"><h2 id="noticeTitle">Перед просмотром</h2><p>Фильм запускается во встроенном плеере стороннего сервиса. В нём может быть реклама, а кнопки управления и её закрытия принадлежат этому сервису. Мы не можем убрать рекламу или изменить размер его кнопок.</p><div class="notice-actions"><button class="notice-cancel" id="noticeCancel">Не сейчас</button><button class="notice-go" id="noticeGo">Понятно, смотреть</button></div></div></div>
 <div id="player">
+  <div id="embedHeader"><button id="embedBack">← Назад</button><div id="embedTitle"></div></div>
   <div id="msg"></div>
   <div id="stage"></div>
   <div class="bar">
@@ -109,6 +111,7 @@ const CHANNELS = [
 ];
 
 const $ = id => document.getElementById(id);
+let pendingItem = null;
 const screens = ["home","movies","tv"];
 let video = null, hlsInstance = null, saveTimer = null, curKey = null;
 
@@ -127,7 +130,7 @@ function buildMovies(){
   MOVIES.forEach(m=>{
     const poster=m.poster||(m.type==="archive"?"https://archive.org/services/img/"+encodeURIComponent(m.id):"");
     const b=document.createElement("button"); b.className="card";
-    b.innerHTML=(poster?'<img alt="" loading="lazy" src="'+esc(poster)+'">':'<div class="poster-placeholder">🎬</div>')+
+    b.innerHTML=(poster?'<img alt="" loading="lazy" src="'+esc(poster)+'">':'<div class="poster-placeholder"><b>'+esc(m.title.replace(/\s*\(\d{4}\)$/, ""))+'</b></div>')+
       "<span>"+esc(m.title)+"</span><small>▶ Смотреть</small>";
     b.addEventListener("click",()=>play(m)); g.appendChild(b);
   });
@@ -157,6 +160,13 @@ function loadHls(cb){
   document.head.appendChild(s);
 }
 function play(item){
+  if(item.type==="embed"||item.type==="archive"){pendingItem=item; $("embedNotice").classList.add("on"); return;}
+  startPlayback(item);
+}
+$("noticeCancel").addEventListener("click",()=>{$("embedNotice").classList.remove("on");pendingItem=null;});
+$("noticeGo").addEventListener("click",()=>{const item=pendingItem;pendingItem=null;$("embedNotice").classList.remove("on");if(item)startPlayback(item);});
+$("embedBack").addEventListener("click",()=>history.back());
+function startPlayback(item){
   clearInterval(saveTimer); saveTimer=null;
   if(video){video.pause();video=null;}
   if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}
@@ -170,6 +180,7 @@ function play(item){
 
   if(item.type==="archive"||item.type==="embed"){
     $("player").classList.add("iframe-mode");
+    $("embedTitle").textContent=item.title||"Просмотр";
     $("btnBack").style.display=$("btnPlay").style.display="none";
     const frame=document.createElement("iframe");
     frame.allow="autoplay; fullscreen; picture-in-picture; encrypted-media";
@@ -221,6 +232,7 @@ function closePlayer(){
   $("stage").innerHTML="";
   $("msg").textContent="";
   $("player").classList.remove("on","iframe-mode");
+  $("embedTitle").textContent="";
   $("btnBack").style.display=$("btnPlay").style.display="";
   $("btnExit").onclick=()=>history.back();
 }
