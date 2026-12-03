@@ -94,9 +94,9 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 </section>
 <section id="tv" class="screen">
   <div class="top"><button class="back" data-go="home">← На главную</button><h1>Телевизор</h1></div>
-  <p class="header-note" style="margin-bottom:14px">Выберите канал в списке встроенного ТВ-плеера. На телефоне виджет уменьшен, чтобы поместиться на экран. Сам эфир предоставляет Peers.TV.</p>
-  <div class="tv-widget-wrap"><iframe class="tv-widget" src="https://peers.tv/embed/100000447/air/" title="Телеканалы — встроенный плеер Peers.TV" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <p class="tv-widget-note">Если эфир не запускается, возможны региональные ограничения Peers.TV: сервис может быть недоступен за пределами России. Для списка каналов Peers.TV указывает минимальную ширину виджета 840 px.</p>
+  <p class="header-note" style="margin-bottom:14px">Пока подключены два официальных эфира RUTUBE. Нажмите на канал, затем «Понятно, смотреть» — трансляция откроется прямо в нашем плеере.</p>
+  <div id="tvFilters" class="tv-filters"></div><div class="grid" id="tvGrid"></div>
+  <p class="tv-widget-note">Если трансляция не запускается, это может быть связано с временной недоступностью эфира или региональными ограничениями.</p>
 </section>
 </main>
 <div id="embedNotice" class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="notice-box"><h2 id="noticeTitle">Перед просмотром</h2><p>Видео запускается во встроенном плеере стороннего сервиса. В нём может быть реклама, а управление и её закрытие зависят от самого сервиса.</p><div class="notice-actions"><button class="notice-cancel" id="noticeCancel">Не сейчас</button><button class="notice-go" id="noticeGo">Понятно, смотреть</button></div></div></div>
@@ -108,26 +108,8 @@ const MOVIES=[
  {title:"Любовь и голуби",year:"1984",genre:"Мелодрамы",poster:"https://www.mosfilm.ru/upload/iblock/057/4vj6mhgl56ezue9qqrk157zgiyka0ser/ee72cf927e1447ec98cc906909231f18.jpg",type:"embed",embedUrl:"https://rutube.ru/play/embed/68781d890618ea50933ec020fd5060bf"}
 ];
 const CHANNELS=[
- {title:"Первый канал",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pervyj-kanal/"},
- {title:"Россия 1",category:"Основные",embedUrl:"https://tv-map.ru/kanal/rossija-1/"},
- {title:"Матч ТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/match/"},
- {title:"НТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/ntv/"},
- {title:"Пятый канал",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pjatyj/"},
- {title:"Россия Культура",category:"Основные",embedUrl:"https://tv-map.ru/kanal/kultura/"},
- {title:"Россия 24",category:"Новости",embedUrl:"https://tv-map.ru/kanal/rossija-24/"},
- {title:"Карусель",category:"Детские",embedUrl:"https://tv-map.ru/kanal/karusel/"},
- {title:"ОТР",category:"Основные",embedUrl:"https://tv-map.ru/kanal/otr/"},
- {title:"ТВ Центр",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tvc/"},
- {title:"РЕН ТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/ren-tv/"},
- {title:"Спас",category:"Тематические",embedUrl:"https://tv-map.ru/kanal/spas/"},
- {title:"СТС",category:"Основные",embedUrl:"https://tv-map.ru/kanal/sts/"},
- {title:"Домашний",category:"Основные",embedUrl:"https://tv-map.ru/kanal/domashnij/"},
- {title:"ТВ-3",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tv3/"},
- {title:"Пятница!",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pjatnica/"},
- {title:"Звезда",category:"Тематические",embedUrl:"https://tv-map.ru/kanal/zvezda/"},
- {title:"МИР",category:"Основные",embedUrl:"https://tv-map.ru/kanal/mir/"},
- {title:"ТНТ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tnt/"},
- {title:"МУЗ-ТВ",category:"Музыкальные",embedUrl:"https://tv-map.ru/kanal/muz-tv/"}
+ {title:"Первый канал",category:"Основные",embedUrl:"https://rutube.ru/play/embed/c58f502c7bb34a8fcdd976b221fca292/",sourceUrl:"https://rutube.ru/live/video/c58f502c7bb34a8fcdd976b221fca292/"},
+ {title:"НТВ",category:"Основные",embedUrl:"https://rutube.ru/play/embed/c37cd74192c6bc3d6cd6077c0c4fd686/",sourceUrl:"https://rutube.ru/live/video/c37cd74192c6bc3d6cd6077c0c4fd686/tvprogramm/"}
 ];
 let activeTvCategory="Все";
 const $=id=>document.getElementById(id);
@@ -144,8 +126,8 @@ b.addEventListener("click",()=>play(m));return b;}
 function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
-function buildTvFilters(){}
-function buildTv(){}
+function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
+function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Смотреть эфир</div>';btn.addEventListener("click",()=>play({title:c.title,type:"embed",embedUrl:c.embedUrl,sourceUrl:c.sourceUrl}));g.appendChild(btn);});}
 function play(item){if(item.type==="embed"||item.type==="archive"){$("embedNotice").classList.add("on");pendingItem=item;return;}startPlayback(item);}
 $("noticeCancel").addEventListener("click",()=>{$("embedNotice").classList.remove("on");pendingItem=null;});
 $("noticeGo").addEventListener("click",()=>{const x=pendingItem;pendingItem=null;$("embedNotice").classList.remove("on");if(x)startPlayback(x);});
