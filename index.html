@@ -100,16 +100,10 @@ const MOVIES=[
  {title:"Любовь и голуби",year:"1984",genre:"Мелодрамы",poster:"https://www.mosfilm.ru/upload/iblock/057/4vj6mhgl56ezue9qqrk157zgiyka0ser/ee72cf927e1447ec98cc906909231f18.jpg",type:"embed",embedUrl:"https://rutube.ru/play/embed/68781d890618ea50933ec020fd5060bf"}
 ];
 const CHANNELS=[
- {title:"Россия 1 — ВидеоСпортс (тест)",category:"Проверяем новые",embedUrl:"https://video.sports.ru/tv/rossiya-1",sourceUrl:"https://video.sports.ru/tv/rossiya-1"},
- {title:"Матч ТВ — ВидеоСпортс (тест)",category:"Проверяем новые",embedUrl:"https://video.sports.ru/tv/match-tv",sourceUrl:"https://video.sports.ru/tv/match-tv"},
  {title:"ОТР — прямой эфир",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/faa934385b83f9e8a92f5484defae5fa/?autoplay=true&autostartmute=true",sourceUrl:"https://rutube.ru/live/video/faa934385b83f9e8a92f5484defae5fa/"},
- {title:"НТВ",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/c37cd74192c6bc3d6cd6077c0c4fd686/",sourceUrl:"https://rutube.ru/live/video/c37cd74192c6bc3d6cd6077c0c4fd686/"},
  {title:"Россия 1",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/2742a3c42be661ea732705f80adb7bdd/",sourceUrl:"https://rutube.ru/live/video/2742a3c42be661ea732705f80adb7bdd/"},
  {title:"ТНТ",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/546602986e6a424d74d594876ddb3f04/",sourceUrl:"https://rutube.ru/live/video/546602986e6a424d74d594876ddb3f04/"},
- {title:"СТС",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/ffc110c6785e57f4c329179b555547b4/",sourceUrl:"https://rutube.ru/live/video/ffc110c6785e57f4c329179b555547b4/"},
- {title:"Домашний",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/49848b06c0fe2dae124419ffce1a1bab/",sourceUrl:"https://rutube.ru/live/video/49848b06c0fe2dae124419ffce1a1bab/"},
  {title:"МУЗ-ТВ",category:"Музыка",embedUrl:"https://rutube.ru/play/embed/df6fe73494a26f74da51573fd97b9baa/",sourceUrl:"https://rutube.ru/live/video/df6fe73494a26f74da51573fd97b9baa/"},
- {title:"Матч ТВ",category:"Спорт",embedUrl:"https://rutube.ru/play/embed/11bbbec75a2ceb8cf446ad16813c6eec/",sourceUrl:"https://rutube.ru/live/video/11bbbec75a2ceb8cf446ad16813c6eec/"},
  {title:"Россия — Культура",category:"Культура",embedUrl:"https://rutube.ru/play/embed/d0c0d69362edfbe706cb82d973439bb5/",sourceUrl:"https://rutube.ru/live/video/d0c0d69362edfbe706cb82d973439bb5/"},
  {title:"Телеканал Суббота!",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/310744c10a5809da38aa445c952976da/",sourceUrl:"https://rutube.ru/live/video/310744c10a5809da38aa445c952976da/"},
  {title:"Звезда",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/5ab908fccfac5bb43ef2b1e4182256b0/",sourceUrl:"https://rutube.ru/live/video/5ab908fccfac5bb43ef2b1e4182256b0/"},
@@ -120,7 +114,10 @@ const CHANNELS=[
  {title:"Телеканал 360",category:"Новости",embedUrl:"https://rutube.ru/play/embed/d14fcf59cb7d07a26c48ebc8c6565f44/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/d14fcf59cb7d07a26c48ebc8c6565f44/"},
  {title:"FON TV",category:"Спорт",embedUrl:"https://rutube.ru/play/embed/73a6a9716be23b7683fb61b94f52729f/",sourceUrl:"https://rutube.ru/live/video/73a6a9716be23b7683fb61b94f52729f/"},
  {title:"Волейбол",category:"Спорт",embedUrl:"https://rutube.ru/play/embed/cc1b56aa4955a144f324ad58998513bb/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/cc1b56aa4955a144f324ad58998513bb/"},
-];
+ {title:"Пятый канал",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/b2b32a7d6f2323f3a113ff44b0404bf2/",sourceUrl:"https://rutube.ru/live/video/b2b32a7d6f2323f3a113ff44b0404bf2/"},
+ {title:"РЕН ТВ",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/54395b96ad1a7b49966f46a6eee370a4/",sourceUrl:"https://rutube.ru/video/54395b96ad1a7b49966f46a6eee370a4/"},
+ {title:"ТВ Центр",category:"Новости",embedUrl:"https://rutube.ru/play/embed/92198c96552e3ee4a62cc1735a98ee54/",sourceUrl:"https://rutube.ru/live/video/92198c96552e3ee4a62cc1735a98ee54/"}
+];;
 let activeTvCategory="Все";
 const $=id=>document.getElementById(id);
 let pendingItem=null,video=null,hlsInstance=null,saveTimer=null,iframeTimer=null,currentItem=null,iframePlayer=null;
