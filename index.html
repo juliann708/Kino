@@ -140,12 +140,7 @@ function buildTv(){
       if(c.embedUrl) play({title:c.title,type:"embed",embedUrl:c.embedUrl});
       else if(c.url) play({title:c.title,type:"live",url:c.url});
       else if(c.link){
-        $("msg").textContent="У этого канала пока нет доступного встроенного плеера. Сейчас откроется официальный сайт канала.";
-        $("player").classList.add("on");
-        $("stage").innerHTML="";
-        $("btnBack").style.display=$("btnPlay").style.display="none";
-        $("btnExit").onclick=()=>{closePlayer();$("btnExit").onclick=()=>history.back();};
-        setTimeout(()=>window.open(c.link,"_blank","noopener"),500);
+        window.open(c.link,"_blank","noopener");
       }
     });
     g.appendChild(b);
