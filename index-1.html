@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a41">
+<link rel="manifest" href="manifest.json">
+<title>Кино и ТВ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1b2a41;color:#fff;font-family:system-ui,sans-serif;font-size:22px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.screen{display:none;min-height:100%;padding:16px}
+.screen.on{display:block}
+.home{display:none;flex-direction:column;gap:20px;justify-content:center;min-height:100%;padding:20px}
+.home.on{display:flex}
+.big{width:100%;padding:44px 16px;border-radius:24px;font-size:2.2rem;font-weight:700;background:#f2b705;color:#1b2a41}
+.big.tv{background:#4fc3f7}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{padding:16px 24px;border-radius:16px;background:#fff;color:#1b2a41;font-weight:700;font-size:1.3rem}
+h1{margin:0;font-size:1.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#2c4160;border-radius:20px;overflow:hidden;text-align:left;padding:0}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#3a5278}
+.card span{display:block;padding:12px;font-weight:700;font-size:1.15rem;line-height:1.2}
+.card.ch{padding:36px 16px;text-align:center;font-size:1.6rem;font-weight:700;background:#2c6a8c}
+.hint{opacity:.8;margin:8px 0}
+#player{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#player.on{display:block}
+#player video,#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px;
+ padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.85));z-index:2}
+.bar button{flex:1;padding:22px 8px;border-radius:18px;font-size:1.5rem;font-weight:700;background:#f2b705;color:#1b2a41}
+.bar .exit{background:#fff}
+#msg{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:1.6rem;z-index:1}
+</style>
+</head>
+<body>
+
+<div id="home" class="home on">
+  <button class="big" data-go="movies">🎬 Фильмы</button>
+  <button class="big tv" data-go="tv">📺 Телевизор</button>
+</div>
+
+<div id="movies" class="screen">
+  <div class="top"><button class="back" data-go="home">← Назад</button><h1>Фильмы</h1></div>
+  <div class="grid" id="movieGrid"></div>
+</div>
+
+<div id="tv" class="screen">
+  <div class="top"><button class="back" data-go="home">← Назад</button><h1>Телевизор</h1></div>
+  <div class="grid" id="tvGrid"></div>
+</div>
+
+<div id="player">
+  <div id="msg"></div>
+  <div id="stage"></div>
+  <div class="bar">
+    <button class="exit" id="btnExit">← Назад</button>
+    <button id="btnBack">⏪ 30 сек</button>
+    <button id="btnPlay">⏸ Пауза</button>
+  </div>
+</div>
+
+<script>
+/* ============ СПИСОК ФИЛЬМОВ И КАНАЛОВ — редактируйте только это ============
+ Фильм из Archive.org:  {title:"Название", type:"archive", id:"идентификатор"}
+   (идентификатор — последняя часть адреса archive.org/details/ИДЕНТИФИКАТОР)
+ Свой файл (mp4):       {title:"Название", type:"file", url:"https://.../film.mp4", poster:"https://.../p.jpg"}
+ Канал:                 {title:"Название", url:"https://.../stream.m3u8"}   */
+const MOVIES = [
+  {title:"Ночь живых мертвецов (1968)", type:"archive", id:"night_of_the_living_dead"},
+  /* добавляйте сюда свои фильмы */
+];
+const CHANNELS = [
+  {title:"Первый канал", link:"https://www.1tv.ru/live"},
+  {title:"Россия 1", link:"https://smotrim.ru/channel/1"},
+  {title:"Все каналы «Смотрим» (Россия 1, Россия 24, Культура…)", link:"https://smotrim.ru/channel"},
+  /* link — открывает официальный сайт канала; url — прямой поток .m3u8 */
+];
+/* ============================================================================ */
+
+const $ = id => document.getElementById(id);
+const screens = ["home","movies","tv"];
+let video = null, saveTimer = null, curKey = null;
+
+function show(name, push){
+  screens.forEach(s => $(s).classList.toggle("on", s === name));
+  if(push) history.pushState({v:name}, "");
+}
+document.querySelectorAll("[data-go]").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.go, b.dataset.go !== "home")));
+
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function buildMovies(){
+  const g = $("movieGrid");
+  if(!MOVIES.length){ g.innerHTML = '<p class="hint">Пока нет фильмов</p>'; return; }
+  MOVIES.forEach(m => {
+    const poster = m.poster || (m.type === "archive" ? "https://archive.org/services/img/" + m.id : "");
+    const b = document.createElement("button");
+    b.className = "card";
+    b.innerHTML = (poster ? '<img alt="" src="' + esc(poster) + '">' : '<div style="aspect-ratio:3/4;background:#3a5278"></div>') +
+      "<span>" + esc(m.title) + "</span>";
+    b.addEventListener("click", () => play(m));
+    g.appendChild(b);
+  });
+}
+function buildTv(){
+  const g = $("tvGrid");
+  if(!CHANNELS.length){ g.innerHTML = '<p class="hint">Пока нет каналов</p>'; return; }
+  CHANNELS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "card ch";
+    b.textContent = c.title;
+    b.addEventListener("click", () => c.link ? window.open(c.link, "_blank") : play({title:c.title, type:"live", url:c.url}));
+    g.appendChild(b);
+  });
+}
+
+function loadHls(cb){
+  if(window.Hls) return cb();
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+  s.onload = cb;
+  s.onerror = () => { $("msg").textContent = "Не удалось загрузить канал"; };
+  document.head.appendChild(s);
+}
+
+function play(item){
+  $("player").classList.add("on");
+  $("msg").textContent = "Загрузка…";
+  $("stage").innerHTML = "";
+  history.pushState({v:"player"}, "");
+  const isArchive = item.type === "archive";
+  $("btnBack").style.display = $("btnPlay").style.display = isArchive ? "none" : "";
+  if(isArchive){
+    $("msg").textContent = "";
+    $("stage").innerHTML = '<iframe allowfullscreen allow="autoplay; fullscreen" src="https://archive.org/embed/' + encodeURIComponent(item.id) + '"></iframe>';
+    return;
+  }
+  video = document.createElement("video");
+  video.setAttribute("playsinline", "");
+  video.autoplay = true;
+  video.controls = false;
+  $("stage").appendChild(video);
+  curKey = item.type === "file" ? "pos:" + item.url : null;
+  const start = () => {
+    if(item.type === "file"){
+      video.src = item.url;
+      video.addEventListener("loadedmetadata", () => {
+        const t = parseFloat(localStorage.getItem(curKey) || "0");
+        if(t > 5 && t < video.duration - 20) video.currentTime = t;
+      }, {once:true});
+    } else if(video.canPlayType("application/vnd.apple.mpegurl")){
+      video.src = item.url;
+    } else if(window.Hls && Hls.isSupported()){
+      const h = new Hls(); h.loadSource(item.url); h.attachMedia(video);
+    } else { video.src = item.url; }
+    video.play().catch(() => {});
+  };
+  if(item.type === "live" && !video.canPlayType("application/vnd.apple.mpegurl")) loadHls(start); else start();
+  video.addEventListener("playing", () => { $("msg").textContent = ""; $("btnPlay").textContent = "⏸ Пауза"; });
+  video.addEventListener("pause", () => { $("btnPlay").textContent = "▶ Играть"; });
+  video.addEventListener("error", () => { $("msg").textContent = "Не получилось показать. Нажмите «Назад»."; });
+  saveTimer = setInterval(save, 5000);
+}
+function save(){
+  if(video && curKey && video.currentTime > 0) localStorage.setItem(curKey, String(video.currentTime));
+}
+function closePlayer(){
+  save(); clearInterval(saveTimer);
+  if(video){ video.pause(); video.removeAttribute("src"); video.load(); video = null; }
+  $("stage").innerHTML = "";
+  $("player").classList.remove("on");
+}
+$("btnExit").addEventListener("click", () => history.back());
+$("btnPlay").addEventListener("click", () => { if(video) video.paused ? video.play() : video.pause(); });
+$("btnBack").addEventListener("click", () => { if(video) video.currentTime = Math.max(0, video.currentTime - 30); });
+
+/* кнопка «Назад» на телефоне */
+window.addEventListener("popstate", () => {
+  if($("player").classList.contains("on")) closePlayer(); else show("home");
+});
+
+buildMovies(); buildTv();
+</script>
+</body>
+</html>
