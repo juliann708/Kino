@@ -30,7 +30,7 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 .text-button{border:0;background:transparent;color:var(--gold);font-weight:700;padding:10px}
 .screen{display:none}.screen.on{display:block}
 .home.on{display:block}
-.top{display:flex;align-items:center;gap:14px;margin:8px 0 24px}
+.top{display:flex;align-items:center;gap:14px;margin:8px 0 24px}.tv-filters{display:flex;gap:9px;overflow-x:auto;padding:3px 0 14px}.tv-filter{white-space:nowrap;border:1px solid #53647b;background:var(--panel);color:#fff;border-radius:999px;padding:11px 16px;font-weight:700}.tv-filter.active{background:var(--gold);border-color:var(--gold);color:#182438}
 .back{background:#f5f0e5;color:#182438;border:0;border-radius:14px;padding:14px 18px;font-weight:800}
 .searchbox{display:flex;gap:10px;margin:16px 0}
 .searchbox input{width:100%;min-width:0;background:#fff;color:#182438;border:2px solid #52647e;border-radius:15px;padding:16px 18px;font-size:1rem}
@@ -60,7 +60,7 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 #player.iframe-mode #btnBack,#player.iframe-mode #btnPlay{display:none!important}
 #player.iframe-mode iframe{top:68px;bottom:78px;height:calc(100% - 146px)}
 #embedHeader{display:none;position:absolute;z-index:3;top:0;left:0;right:0;min-height:68px;padding:10px 14px;background:#1b2a41;align-items:center;gap:12px}
-#player.iframe-mode #embedHeader{display:flex}#embedHeader button{background:#fff;color:#1b2a41;border-radius:12px;padding:10px 16px;font-weight:800;font-size:1rem}#embedTitle{font-size:1rem;font-weight:700}
+#player.iframe-mode #embedHeader{display:flex}#embedHeader button{background:#fff;color:#1b2a41;border-radius:12px;padding:10px 16px;font-weight:800;font-size:1rem}#embedTitle{font-size:1rem;font-weight:700;flex:1}#embedSource{display:none;color:#f3bd55;font-size:.88rem;font-weight:700;text-decoration:none;white-space:nowrap}#player.iframe-mode #embedSource{display:inline-block}
 .notice{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}.notice.on{display:flex}
 .notice-box{max-width:520px;width:100%;background:#fff;color:#1b2a41;border-radius:22px;padding:24px}.notice-box h2{margin:0 0 12px;font-size:1.35rem}.notice-box p{font-size:1rem;line-height:1.4;margin:0 0 18px}
 .notice-actions{display:flex;gap:10px}.notice-actions button{flex:1;padding:15px 10px;border-radius:14px;font-weight:800;font-size:1rem;border:0}.notice-go{background:var(--gold);color:#1b2a41}.notice-cancel{background:#e8edf3;color:#1b2a41}
@@ -99,7 +99,7 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 </section>
 </main>
 <div id="embedNotice" class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="notice-box"><h2 id="noticeTitle">Перед просмотром</h2><p>Видео запускается во встроенном плеере стороннего сервиса. В нём может быть реклама, а управление и её закрытие зависят от самого сервиса.</p><div class="notice-actions"><button class="notice-cancel" id="noticeCancel">Не сейчас</button><button class="notice-go" id="noticeGo">Понятно, смотреть</button></div></div></div>
-<div id="player"><div id="embedHeader"><button id="embedBack">← Назад</button><div id="embedTitle"></div></div><div id="msg"></div><div id="stage"></div><div class="bar"><button class="exit" id="btnExit">← Назад</button><button id="btnBack">⏪ 30 сек</button><button id="btnPlay">⏸ Пауза</button></div></div>
+<div id="player"><div id="embedHeader"><button id="embedBack">← Назад</button><div id="embedTitle"></div><a id="embedSource" href="#" target="_blank" rel="noopener">Открыть источник ↗</a></div><div id="msg"></div><div id="stage"></div><div class="bar"><button class="exit" id="btnExit">← Назад</button><button id="btnBack">⏪ 30 сек</button><button id="btnPlay">⏸ Пауза</button></div></div>
 <script>
 const MOVIES=[
  {title:"Джентльмены удачи",year:"1971",genre:"Комедии",poster:"https://www.mosfilm.ru/upload/iblock/2ea/zngfc7ogi6nsnzx179xszbjd3d4s3674/1920x_39_.jpg",type:"embed",embedUrl:"https://rutube.ru/play/embed/8f50ed5a7841ff1418671a3c6b7440d4"},
@@ -107,10 +107,28 @@ const MOVIES=[
  {title:"Любовь и голуби",year:"1984",genre:"Мелодрамы",poster:"https://www.mosfilm.ru/upload/iblock/057/4vj6mhgl56ezue9qqrk157zgiyka0ser/ee72cf927e1447ec98cc906909231f18.jpg",type:"embed",embedUrl:"https://rutube.ru/play/embed/68781d890618ea50933ec020fd5060bf"}
 ];
 const CHANNELS=[
- {title:"Первый канал",link:"https://www.1tv.ru/live"},
- {title:"Россия 1",link:"https://smotrim.ru/channel/1"},
- {title:"Каналы «Смотрим»",link:"https://smotrim.ru/channel"}
+ {title:"Первый канал",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pervyj-kanal/"},
+ {title:"Россия 1",category:"Основные",embedUrl:"https://tv-map.ru/kanal/rossija-1/"},
+ {title:"Матч ТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/match/"},
+ {title:"НТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/ntv/"},
+ {title:"Пятый канал",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pjatyj/"},
+ {title:"Россия Культура",category:"Основные",embedUrl:"https://tv-map.ru/kanal/kultura/"},
+ {title:"Россия 24",category:"Новости",embedUrl:"https://tv-map.ru/kanal/rossija-24/"},
+ {title:"Карусель",category:"Детские",embedUrl:"https://tv-map.ru/kanal/karusel/"},
+ {title:"ОТР",category:"Основные",embedUrl:"https://tv-map.ru/kanal/otr/"},
+ {title:"ТВ Центр",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tvc/"},
+ {title:"РЕН ТВ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/ren-tv/"},
+ {title:"Спас",category:"Тематические",embedUrl:"https://tv-map.ru/kanal/spas/"},
+ {title:"СТС",category:"Основные",embedUrl:"https://tv-map.ru/kanal/sts/"},
+ {title:"Домашний",category:"Основные",embedUrl:"https://tv-map.ru/kanal/domashnij/"},
+ {title:"ТВ-3",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tv3/"},
+ {title:"Пятница!",category:"Основные",embedUrl:"https://tv-map.ru/kanal/pjatnica/"},
+ {title:"Звезда",category:"Тематические",embedUrl:"https://tv-map.ru/kanal/zvezda/"},
+ {title:"МИР",category:"Основные",embedUrl:"https://tv-map.ru/kanal/mir/"},
+ {title:"ТНТ",category:"Основные",embedUrl:"https://tv-map.ru/kanal/tnt/"},
+ {title:"МУЗ-ТВ",category:"Музыкальные",embedUrl:"https://tv-map.ru/kanal/muz-tv/"}
 ];
+let activeTvCategory="Все";
 const $=id=>document.getElementById(id);
 let pendingItem=null,video=null,hlsInstance=null,saveTimer=null;
 let activeGenre="Все",searchText="";
@@ -125,20 +143,20 @@ b.addEventListener("click",()=>play(m));return b;}
 function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
-function buildTv(){const g=$("tvGrid");g.innerHTML="";CHANNELS.forEach(c=>{const b=document.createElement("button");b.className="card tv-card";b.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">'+(c.embedUrl||c.url?"▶ Смотреть здесь":"Откроется на сайте канала ↗")+'</div>';b.addEventListener("click",()=>{if(c.embedUrl)play({title:c.title,type:"embed",embedUrl:c.embedUrl});else if(c.url)play({title:c.title,type:"live",url:c.url});else if(c.link)window.open(c.link,"_blank","noopener");});g.appendChild(b);});}
-$("search").addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();buildMovies();});
+function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
+function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Открыть в плеере</div>';btn.addEventListener("click",()=>play({title:c.title,type:"embed",embedUrl:c.embedUrl,sourceUrl:c.embedUrl}));g.appendChild(btn);});const old=$("tvCount");if(old)old.remove();const count=document.createElement("p");count.id="tvCount";count.className="header-note";count.style.margin="0 0 12px";count.textContent="Каналов в этом разделе: "+list.length;g.before(count);}
 function play(item){if(item.type==="embed"||item.type==="archive"){$("embedNotice").classList.add("on");pendingItem=item;return;}startPlayback(item);}
 $("noticeCancel").addEventListener("click",()=>{$("embedNotice").classList.remove("on");pendingItem=null;});
 $("noticeGo").addEventListener("click",()=>{const x=pendingItem;pendingItem=null;$("embedNotice").classList.remove("on");if(x)startPlayback(x);});
 $("embedBack").addEventListener("click",()=>history.back());
 function loadHls(cb){if(window.Hls){cb();return;}const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";s.onload=cb;s.onerror=()=>$("msg").textContent="Не удалось загрузить видеоплеер.";document.head.appendChild(s);}
 function startPlayback(item){clearInterval(saveTimer);if(video){video.pause();video=null;}if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}$("player").classList.add("on");$("player").classList.remove("iframe-mode");$("msg").textContent="Загрузка видео…";$("stage").innerHTML="";$("btnExit").onclick=()=>history.back();$("btnBack").style.display=$("btnPlay").style.display="";history.pushState({v:"player"},"");
-if(item.type==="archive"||item.type==="embed"){$("player").classList.add("iframe-mode");$("embedTitle").textContent=item.title||"Просмотр";$("btnBack").style.display=$("btnPlay").style.display="none";const frame=document.createElement("iframe");frame.allow="autoplay; fullscreen; picture-in-picture; encrypted-media";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.title=item.title||"Видеоплеер";frame.src=item.type==="archive"?"https://archive.org/embed/"+encodeURIComponent(item.id):item.embedUrl;frame.addEventListener("load",()=> $("msg").textContent="",{once:true});$("stage").appendChild(frame);return;}
+if(item.type==="archive"||item.type==="embed"){$("player").classList.add("iframe-mode");$("embedTitle").textContent=item.title||"Просмотр";$("btnBack").style.display=$("btnPlay").style.display="none";const frame=document.createElement("iframe");frame.allow="autoplay; fullscreen; picture-in-picture; encrypted-media";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.title=item.title||"Видеоплеер";frame.src=item.type==="archive"?"https://archive.org/embed/"+encodeURIComponent(item.id):item.embedUrl;$("embedSource").href=item.sourceUrl||item.embedUrl;frame.addEventListener("load",()=> $("msg").textContent="",{once:true});$("stage").appendChild(frame);return;}
 video=document.createElement("video");video.setAttribute("playsinline","");video.controls=true;video.autoplay=true;$("stage").appendChild(video);const start=()=>{if(!video)return;video.src=item.url;video.play().catch(()=>$("msg").textContent="Нажмите ▶ на видеоплеере.");};if(item.type==="live"&&!video.canPlayType("application/vnd.apple.mpegurl"))loadHls(()=>{if(Hls.isSupported()){hlsInstance=new Hls();hlsInstance.loadSource(item.url);hlsInstance.attachMedia(video);}else start();});else start();video.addEventListener("playing",()=>$("msg").textContent="");video.addEventListener("error",()=>$("msg").textContent="Не удалось воспроизвести видео. Источник может быть недоступен.");}
-function closePlayer(){clearInterval(saveTimer);if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}if(video){video.pause();video.removeAttribute("src");video.load();video=null;}$("stage").innerHTML="";$("msg").textContent="";$("player").classList.remove("on","iframe-mode");$("embedTitle").textContent="";$("btnBack").style.display=$("btnPlay").style.display="";}
+function closePlayer(){clearInterval(saveTimer);if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}if(video){video.pause();video.removeAttribute("src");video.load();video=null;}$("stage").innerHTML="";$("msg").textContent="";$("player").classList.remove("on","iframe-mode");$("embedTitle").textContent="";$("embedSource").href="#";$("btnBack").style.display=$("btnPlay").style.display="";}
 $("btnExit").addEventListener("click",()=>history.back());$("btnPlay").addEventListener("click",()=>{if(video)video.paused?video.play():video.pause();});$("btnBack").addEventListener("click",()=>{if(video)video.currentTime=Math.max(0,video.currentTime-30);});
 window.addEventListener("popstate",()=>{if($("player").classList.contains("on"))closePlayer();else show("home",false);});
-buildGenres();buildMovies();buildFavorites();buildTv();
+buildGenres();buildMovies();buildFavorites();buildTvFilters();buildTv();
 </script>
 </body>
 </html>
