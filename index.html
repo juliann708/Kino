@@ -64,7 +64,7 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 .notice{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}.notice.on{display:flex}
 .notice-box{max-width:520px;width:100%;background:#fff;color:#1b2a41;border-radius:22px;padding:24px}.notice-box h2{margin:0 0 12px;font-size:1.35rem}.notice-box p{font-size:1rem;line-height:1.4;margin:0 0 18px}
 .notice-actions{display:flex;gap:10px}.notice-actions button{flex:1;padding:15px 10px;border-radius:14px;font-weight:800;font-size:1rem;border:0}.notice-go{background:var(--gold);color:#1b2a41}.notice-cancel{background:#e8edf3;color:#1b2a41}
-@media(max-width:620px){.wrap{padding:14px}.header-note{display:none}.quick{grid-template-columns:1fr;gap:10px}.quick button{min-height:86px;padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card-title{font-size:.93rem}.card-info{padding:10px}.hero{border-radius:22px}.top h1{font-size:1.5rem}.bar button{font-size:.95rem;padding:16px 5px}}
+.tv-widget-wrap{width:100%;min-height:650px;background:#fff;border-radius:18px;overflow:hidden}.tv-widget{display:block;width:100%;height:700px;border:0;background:#fff}.tv-widget-note{color:var(--muted);font-size:.9rem;line-height:1.4;margin-top:12px}@media(max-width:620px){.tv-widget-wrap{min-height:680px}.tv-widget{height:720px}.wrap{padding:14px}.header-note{display:none}.quick{grid-template-columns:1fr;gap:10px}.quick button{min-height:86px;padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card-title{font-size:.93rem}.card-info{padding:10px}.hero{border-radius:22px}.top h1{font-size:1.5rem}.bar button{font-size:.95rem;padding:16px 5px}}
 </style>
 </head>
 <body>
@@ -94,8 +94,9 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 </section>
 <section id="tv" class="screen">
   <div class="top"><button class="back" data-go="home">← На главную</button><h1>Телевизор</h1></div>
-  <p class="header-note" style="margin-bottom:14px">Выберите канал — он откроется в окне нашего кинотеатра. Если источник запретит встроенный просмотр, можно перейти к нему по кнопке вверху плеера.</p>
-  <div id="tvFilters" class="tv-filters"></div><div class="grid" id="tvGrid"></div>
+  <p class="header-note" style="margin-bottom:14px">Выберите телеканал в списке ниже — трансляция запустится прямо здесь, на нашем сайте. Список каналов и сам эфир предоставляет Peers.TV.</p>
+  <div class="tv-widget-wrap"><iframe class="tv-widget" src="https://peers.tv/embed/100000447/air/" title="Телеканалы — встроенный плеер Peers.TV" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="tv-widget-note">Если список или эфир не загрузился, возможно, сервис ограничивает доступ из вашего региона или временно недоступен.</p>
 </section>
 </main>
 <div id="embedNotice" class="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="notice-box"><h2 id="noticeTitle">Перед просмотром</h2><p>Видео запускается во встроенном плеере стороннего сервиса. В нём может быть реклама, а управление и её закрытие зависят от самого сервиса.</p><div class="notice-actions"><button class="notice-cancel" id="noticeCancel">Не сейчас</button><button class="notice-go" id="noticeGo">Понятно, смотреть</button></div></div></div>
@@ -143,8 +144,7 @@ b.addEventListener("click",()=>play(m));return b;}
 function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
-function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
-function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Открыть в плеере</div>';btn.addEventListener("click",()=>play({title:c.title,type:"embed",embedUrl:c.embedUrl,sourceUrl:c.embedUrl}));g.appendChild(btn);});const old=$("tvCount");if(old)old.remove();const count=document.createElement("p");count.id="tvCount";count.className="header-note";count.style.margin="0 0 12px";count.textContent="Каналов в этом разделе: "+list.length;g.before(count);}
+function buildTvFilters(){}\nfunction buildTv(){}
 function play(item){if(item.type==="embed"||item.type==="archive"){$("embedNotice").classList.add("on");pendingItem=item;return;}startPlayback(item);}
 $("noticeCancel").addEventListener("click",()=>{$("embedNotice").classList.remove("on");pendingItem=null;});
 $("noticeGo").addEventListener("click",()=>{const x=pendingItem;pendingItem=null;$("embedNotice").classList.remove("on");if(x)startPlayback(x);});
