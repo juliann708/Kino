@@ -156,7 +156,7 @@ let activeTvCategory="Все";
 const $=id=>document.getElementById(id);
 let pendingItem=null,video=null,hlsInstance=null,saveTimer=null,iframeTimer=null,currentItem=null,iframePlayer=null;
 let activeGenre="Все",searchText="";
-const genres=["Все","Комедии","Мелодрамы","Драмы","Детективы","Приключения","Фантастика","Боевики","Военные","Мультфильмы"];
+const genres=["Все","Комедии","Мелодрамы","Драмы","Детективы","Приключения","Фантастика","Боевики","Военные","Сказки","Музыка","Документальные","Исторические","Мультфильмы"];
 const favorites=()=>{try{return JSON.parse(localStorage.getItem("kino-favorites")||"[]")}catch(e){return []}};
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function show(name,push=true){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));if(push)history.pushState({v:name},"");window.scrollTo(0,0);if(name==="favorites")buildFavorites();}
