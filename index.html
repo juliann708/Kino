@@ -188,6 +188,7 @@ const CHANNELS=[
  {title:"RUTUBE TV",category:"Кино и развлечения",embedUrl:"https://rutube.ru/play/embed/9ae8e8a6dc58bdad66190475f9872ecd/",sourceUrl:"https://rutube.ru/live/video/9ae8e8a6dc58bdad66190475f9872ecd/"},
  {title:"СТС Love",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/32dc45cf878497abe1c9695e228f039b/",sourceUrl:"https://rutube.ru/live/video/32dc45cf878497abe1c9695e228f039b/"},
  {title:"ТВ-3",category:"Кино и сериалы",embedUrl:"https://rutube.ru/play/embed/7bf12d9c050f9a7ef3728db5730432ae/",sourceUrl:"https://rutube.ru/live/video/7bf12d9c050f9a7ef3728db5730432ae/"},
+ {title:"EPIC MEDIA",category:"Развлекательные",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-116761790&id=456243626&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-116761790_456243626"},
 
 
 ];;
@@ -207,7 +208,7 @@ function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.f
 function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
-function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Смотреть эфир</div>';btn.addEventListener("click",()=>play({title:c.title,type:"embed",embedUrl:c.embedUrl,sourceUrl:c.sourceUrl}));g.appendChild(btn);});}
+function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Смотреть эфир</div>';btn.addEventListener("click",()=>play({title:c.title,type:c.type||"embed",embedUrl:c.embedUrl,sourceUrl:c.sourceUrl}));g.appendChild(btn);});}
 function play(item){startPlayback(item);}
 function enterFullscreen(){const el=$("player");if(document.fullscreenElement){document.exitFullscreen?.();return;}if(el.requestFullscreen){el.requestFullscreen().catch(()=>{});}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();}}
 $("embedFull").addEventListener("click",enterFullscreen);
