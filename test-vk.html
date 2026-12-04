@@ -2,31 +2,66 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тест VK Video — домашний кинотеатр</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Тест VK — управление домашнего кинотеатра</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;padding:24px;background:#101827;color:#f5f0df;font:16px/1.5 Arial,sans-serif}
-  main{max-width:900px;margin:0 auto}
-  h1{font-size:clamp(22px,4vw,32px)}
-  .note{color:#d8d1bd}
-  .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
-  iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  a{color:#e6c77a}
+:root{--bg:#101827;--gold:#f3bd55;--cream:#fff8e9;--muted:#c3cede}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#fff;font-family:Arial,system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:18px}
+.intro{width:min(720px,100%);text-align:center;padding:24px}
+h1{font-size:clamp(1.5rem,5vw,2.2rem)}
+p{color:var(--muted);line-height:1.5}
+.start{border:0;border-radius:18px;padding:20px 30px;min-height:64px;background:var(--gold);color:#192235;font-size:1.15rem;font-weight:800}
+#player{display:none;position:fixed;inset:0;background:#000}
+#player.on{display:block}
+#header{position:absolute;z-index:3;top:0;left:0;right:0;min-height:58px;padding:10px 14px;background:linear-gradient(#1b2a41,rgba(27,42,65,.82));display:flex;align-items:center;gap:12px}
+#title{font-weight:700;flex:1}
+#stage{position:absolute;inset:58px 0 76px;background:#000}
+iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.bar{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.bar button{flex:0 1 190px;min-height:54px;padding:13px 16px;font-size:1rem;border:0;border-radius:14px;font-weight:800;background:var(--gold);color:#1b2a41}
+.bar .exit{background:#fff}
+@media(max-width:620px){.bar{gap:7px;padding-left:8px;padding-right:8px}.bar button{flex:1 1 0;min-width:0;padding:12px 5px;font-size:.88rem}}
+@media(orientation:landscape) and (max-height:520px){#header{display:none}#stage{inset:0} }
 </style>
 </head>
 <body>
-<main>
-<h1>Проверка видео VK</h1>
-<p class="note">Тестируем только официальный встроенный плеер VK Video. Эта страница нужна для технической проверки; доступность видео не означает разрешение на повторное размещение.</p>
-<div class="frame">
-<iframe
-  src="https://vkvideo.ru/video_ext.php?oid=-67860517&amp;id=456240242"
-  allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
-  allowfullscreen
-  title="Видео VK для тестирования"></iframe>
-</div>
-<p><a href="https://vkvideo.ru/video-67860517_456240242?list=cf938ee5e27e4f40d4" target="_blank" rel="noopener">Открыть исходное видео в VK Video</a></p>
-</main>
+<section class="intro" id="intro">
+  <h1>Проверка VK Video</h1>
+  <p>Проверяем наш экран запуска и собственные кнопки управления. Нажмите кнопку ниже, чтобы загрузить видео.</p>
+  <button class="start" id="start">▶ Включить</button>
+</section>
+<section id="player" aria-label="Видеоплеер">
+  <header id="header"><div id="title">Мультфильм — VK Video</div></header>
+  <div id="stage"></div>
+  <div class="bar">
+    <button class="exit" id="back">← Назад</button>
+    <button id="full">⛶ Экран</button>
+  </div>
+</section>
+<script>
+const intro=document.getElementById('intro');
+const player=document.getElementById('player');
+const stage=document.getElementById('stage');
+document.getElementById('start').addEventListener('click',()=>{
+  stage.innerHTML='<iframe src="https://vkvideo.ru/video_ext.php?oid=-67860517&amp;id=456240242" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;" allowfullscreen title="Видео VK"></iframe>';
+  intro.style.display='none';
+  player.classList.add('on');
+});
+document.getElementById('back').addEventListener('click',()=>{
+  stage.replaceChildren();
+  player.classList.remove('on');
+  intro.style.display='block';
+});
+document.getElementById('full').addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen();}
+    else if(player.requestFullscreen){await player.requestFullscreen();}
+    else if(stage.requestFullscreen){await stage.requestFullscreen();}
+  }catch(e){}
+});
+</script>
 </body>
 </html>
