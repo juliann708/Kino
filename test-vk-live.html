@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Проверка звука VK-трансляций</title>
+<script src="https://vk.com/js/api/videoplayer.js"></script>
+<style>
+:root{--bg:#101827;--gold:#f3bd55;--muted:#c3cede}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:Arial,system-ui,sans-serif}
+body{padding:18px}
+main{width:min(760px,100%);margin:auto;text-align:center;padding:18px 0}
+h1{font-size:clamp(1.5rem,5vw,2.2rem)}
+p{color:var(--muted);line-height:1.5}
+button{border:0;border-radius:15px;padding:16px 20px;min-height:56px;background:var(--gold);color:#192235;font-size:1rem;font-weight:800;cursor:pointer}
+.choices{display:grid;gap:12px;margin:24px 0}
+#player{display:none;position:fixed;inset:0;background:#000}
+#player.on{display:block}
+#head{position:absolute;z-index:3;top:0;left:0;right:0;padding:12px 14px;background:#1b2a41;display:flex;align-items:center;gap:10px}
+#title{flex:1;font-weight:800}
+#stage{position:absolute;inset:58px 0 84px}
+#stage iframe{width:100%;height:100%;border:0}
+.bar{position:absolute;z-index:4;bottom:0;left:0;right:0;display:flex;gap:8px;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000)}
+.bar button{flex:1;min-width:0;padding:12px 6px;font-size:.9rem}
+#status{position:absolute;z-index:5;top:65px;left:10px;right:10px;text-align:center;pointer-events:none;color:white;text-shadow:0 1px 5px #000}
+@media(orientation:landscape) and (max-height:520px){#head{display:none}#stage{inset:0}}
+</style>
+</head>
+<body>
+<main id="intro">
+<h1>Проверка звука VK-трансляций</h1>
+<p>Это отдельная тестовая страница. Основной кинотеатр не меняется.</p>
+<div class="choices">
+<button data-title="EPIC MEDIA" data-oid="-116761790" data-id="456243626">▶ Проверить EPIC MEDIA</button>
+<button data-title="ВХЛ" data-oid="-150501268" data-id="456265079">▶ Проверить ВХЛ</button>
+</div>
+<p>После запуска нажмите «🔊 Включить звук». Проверим, помогает ли отдельная команда VK-плееру.</p>
+</main>
+<section id="player">
+<header id="head"><div id="title"></div></header>
+<div id="status">Загружаем трансляцию…</div>
+<div id="stage"></div>
+<div class="bar">
+<button id="sound">🔊 Включить звук</button>
+<button id="back" style="background:#fff">← Назад</button>
+</div>
+</section>
+<script>
+(function(){
+const intro=document.getElementById('intro'),player=document.getElementById('player'),stage=document.getElementById('stage'),status=document.getElementById('status'),title=document.getElementById('title'),sound=document.getElementById('sound');
+let frame=null,vkPlayer=null;
+function enableSound(){
+ if(!vkPlayer){status.textContent='Плеер ещё подключается. Подождите пару секунд и нажмите ещё раз.';return;}
+ try{vkPlayer.setVolume(1);vkPlayer.unmute();vkPlayer.play();status.textContent='Команда включения звука отправлена.';sound.textContent='🔊 Звук включён';}
+ catch(e){status.textContent='VK не принял команду звука. Попробуйте открыть эфир в VK.';}
+}
+document.querySelectorAll('[data-oid]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(frame)return;
+ const oid=btn.dataset.oid,id=btn.dataset.id;
+ title.textContent=btn.dataset.title;
+ intro.style.display='none';player.classList.add('on');status.textContent='Загружаем трансляцию…';
+ frame=document.createElement('iframe');
+ frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+ frame.allowFullscreen=true;
+ frame.src='https://vkvideo.ru/video_ext.php?oid='+oid+'&id='+id+'&autoplay=1&js_api=1&muted=0';
+ frame.addEventListener('load',()=>{
+  status.textContent='Нажмите «Включить звук».';
+  if(window.VK&&VK.VideoPlayer){
+   try{
+    vkPlayer=VK.VideoPlayer(frame);
+    vkPlayer.on('inited',()=>{try{vkPlayer.setVolume(1);vkPlayer.unmute();}catch(e){}});
+    vkPlayer.on('error',()=>{status.textContent='Ошибка VK-плеера. Проверьте эфир на странице VK.';});
+   }catch(e){status.textContent='Не удалось подключить управление VK.';}
+  }else status.textContent='Не загрузился интерфейс управления VK. Можно проверить кнопку звука внутри видео.';
+ },{once:true});
+ stage.replaceChildren(frame);
+}));
+sound.addEventListener('click',enableSound);
+document.getElementById('back').addEventListener('click',()=>{
+ if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}
+ if(frame){frame.src='about:blank';frame.remove();frame=null;}
+ stage.replaceChildren();player.classList.remove('on');intro.style.display='block';status.textContent='';sound.textContent='🔊 Включить звук';
+});
+})();
+</script>
+</body>
+</html>
