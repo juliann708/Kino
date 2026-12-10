@@ -28,8 +28,15 @@ button.danger{background:#713c46;color:#fff}
 <main>
 <header><button class="secondary" onclick="location.href='./index.html'">← На сайт</button><h1>🎬 Управление фильмами</h1></header>
 <div class="panel">
-<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Пока изменения сохраняются только в этом браузере и не попадают в общий каталог сайта. Для публикации можно выгрузить файл и передать его в каталог.</p>
+<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Публикация пока выполняется только в отдельную тестовую ветку GitHub — основной сайт не меняется.</p>
 </div>
+<section class="panel">
+<h2>Вход администратора</h2>
+<label for="adminPassword">Пароль администратора</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Введите пароль Cloudflare">
+<div class="row"><button id="loginBtn" type="button">Войти</button><button id="logoutBtn" type="button" class="secondary">Выйти</button></div>
+<p class="note" id="authStatus">Для публикации войдите с паролем администратора.</p>
+</section>
 <section class="panel">
 <h2 id="formTitle">Добавить фильм</h2>
 <form id="movieForm">
@@ -50,13 +57,16 @@ button.danger{background:#713c46;color:#fff}
 <section class="panel">
 <h2>Моя подборка</h2>
 <div id="list" class="note">Пока нет добавленных фильмов.</div>
+<div class="row"><button id="publishBtn">🚀 Опубликовать подборку в тестовый каталог</button></div>
 <div class="row"><button id="publishExportBtn">📦 Подготовить для каталога</button><button class="secondary" id="exportBtn">⬇ Резервная копия</button><button class="secondary" id="importBtn">⬆ Загрузить JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
 <p class="note">Файл JSON — резервная копия подготовленных карточек. Сохраняйте его, чтобы не потерять подборку при смене браузера или устройства.</p>
 </section>
 </main>
 <script>
 const KEY='kino-admin-draft-v1';
+const API='https://lucky-shadow-9ae7.julia-nn708.workers.dev';
 const $=id=>document.getElementById(id);
+let sessionToken=sessionStorage.getItem('kino-admin-session')||'';
 let items=read();
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(items));render()}
@@ -102,6 +112,37 @@ function updatePreview(){clearPlayer();try{const p=identify($('url').value.trim(
 function updateCardPreview(){const title=$('title').value.trim()||'Название фильма';const meta=[$('year').value.trim(),$('genre').value].filter(Boolean).join(' · ');$('cardTitle').textContent=title;$('cardMeta').textContent=meta||'Год · Жанр';const box=$('cardPreview');const old=box.querySelector('img,.poster-placeholder');if(old)old.remove();const url=$('poster').value.trim();let visual;if(url){visual=document.createElement('img');visual.src=url;visual.alt='Постер '+title;visual.onerror=()=>{visual.replaceWith(makePlaceholder());};}else visual=makePlaceholder();box.insertBefore(visual,box.firstChild);}
 function makePlaceholder(){const d=document.createElement('div');d.className='poster-placeholder';d.textContent='🎬';return d;}
 function testVideo(){try{const p=identify($('url').value.trim());const frame=document.createElement('iframe');frame.src=p.embedUrl;frame.title='Предпросмотр видео '+p.provider;frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';$('playerBox').replaceChildren(frame);$('playerWrap').classList.add('visible');$('status').textContent='Плеер '+p.provider+' загружен. Если видео доступно для встраивания, его можно запустить здесь.';}catch(e){clearPlayer();$('status').textContent=e.message;}}
+$('loginBtn').onclick=async()=>{
+ const password=$('adminPassword').value;
+ if(!password){$('authStatus').textContent='Введите пароль.';return;}
+ $('authStatus').textContent='Проверяем пароль…';
+ try{
+  const res=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error||'Не удалось войти.');
+  sessionToken=data.token;sessionStorage.setItem('kino-admin-session',sessionToken);
+  $('adminPassword').value='';$('authStatus').textContent='Вы вошли. Можно публиковать фильмы в тестовую ветку.';
+ }catch(e){$('authStatus').textContent=e.message;}
+};
+$('logoutBtn').onclick=()=>{sessionToken='';sessionStorage.removeItem('kino-admin-session');$('authStatus').textContent='Вы вышли из редактора.';};
+$('publishBtn').onclick=async()=>{
+ if(!items.length){$('status').textContent='Сначала добавьте хотя бы один фильм.';return;}
+ if(!sessionToken){$('status').textContent='Сначала войдите в разделе «Вход администратора».';return;}
+ if(!confirm('Опубликовать '+items.length+' фильм(ов) в тестовую ветку admin-publish-test? Основной сайт не изменится.'))return;
+ $('status').textContent='Публикуем… Не закрывайте страницу.';
+ let done=0;
+ for(const item of items){
+  try{
+   const res=await fetch(API+'/publish',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({movie:{title:item.title,year:item.year||'',genre:item.genre,sourceUrl:item.sourceUrl,embedUrl:item.embedUrl,poster:item.poster||''}})});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error||'Ошибка публикации');
+   done++;
+   $('status').textContent='Опубликовано: '+done+' из '+items.length+' — '+item.title;
+  }catch(e){$('status').textContent='Остановлено после '+done+' из '+items.length+'. '+item.title+': '+e.message;return;}
+ }
+ $('status').textContent='Готово! Опубликовано '+done+' фильм(ов) в тестовую ветку. Основной сайт не изменён.';
+};
+if(sessionToken)$('authStatus').textContent='Сеанс сохранён в этой вкладке. Можно публиковать.';
 $('url').addEventListener('input',updatePreview);
 ['title','year','genre','poster'].forEach(id=>$(id).addEventListener('input',updateCardPreview));
 $('testBtn').onclick=testVideo;
