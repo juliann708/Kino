@@ -8,21 +8,31 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#000;color:#fff;font-family:Arial,system-ui,sans-serif;overflow:hidden}
-#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
-#back{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));left:10px;border:0;border-radius:12px;padding:12px 16px;background:rgba(0,0,0,.72);color:#fff;font-size:16px;font-weight:700}
-#fallback{display:none;position:fixed;z-index:4;inset:auto 16px 22px;padding:16px;border-radius:16px;background:#172338;text-align:center;line-height:1.45}
+#stage{position:fixed;left:0;top:50%;width:100vw;height:56.25vw;max-height:100vh;transform:translateY(-50%);overflow:hidden;background:#000}
+#frame{position:absolute;left:0;top:-23.5vw;width:100%;height:100vh;min-height:100%;border:0;background:#000}
+#back{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));left:10px;border:0;border-radius:12px;padding:12px 16px;background:rgba(35,35,35,.88);color:#fff;font-size:16px;font-weight:700}
+#hint{position:fixed;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:9px 13px;border-radius:12px;background:rgba(25,25,25,.86);color:#fff;font-size:13px;text-align:center}
+#fallback{display:none;position:fixed;z-index:8;inset:auto 16px 22px;padding:16px;border-radius:16px;background:#172338;text-align:center;line-height:1.45}
 #fallback a{display:inline-block;margin-top:10px;padding:13px 18px;border-radius:12px;background:#f3bd55;color:#172338;text-decoration:none;font-weight:800}
+@media (orientation:landscape){
+ #stage{width:100vw;height:56.25vw;max-height:100vh}
+ #frame{top:-23.5vw}
+}
 </style>
 </head>
 <body>
-<iframe id="frame" src="https://www.lotonews.ru/live/" title="Прямой эфир тиражей Столото" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+<div id="stage">
+ <iframe id="frame" src="https://www.lotonews.ru/live/" title="Прямой эфир тиражей Столото" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+</div>
 <button id="back" type="button" onclick="location.href='./index.html'">← Назад</button>
+<div id="hint">Чтобы включить звук, нажмите значок 🔇 внизу самого видео.</div>
 <div id="fallback">Если трансляция не появилась, возможно, Lotonews запрещает встраивание своей страницы. Можно открыть эфир непосредственно на сайте источника.<br><a href="https://www.lotonews.ru/live/" target="_blank" rel="noopener">Открыть Lotonews</a></div>
 <script>
 const frame=document.getElementById('frame');
 let loaded=false;
 frame.addEventListener('load',()=>{loaded=true;});
 setTimeout(()=>{if(!loaded)document.getElementById('fallback').style.display='block';},12000);
+setTimeout(()=>{document.getElementById('hint').style.display='none';},9000);
 </script>
 </body>
 </html>
