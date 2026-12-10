@@ -28,7 +28,7 @@ button.danger{background:#713c46;color:#fff}
 <main>
 <header><button class="secondary" onclick="location.href='./index.html'">← На сайт</button><h1>🎬 Управление фильмами</h1></header>
 <div class="panel">
-<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Публикация пока выполняется только в отдельную тестовую ветку GitHub — основной сайт не меняется.</p>
+<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Публикация выполняется сразу в основной каталог сайта.</p>
 </div>
 <section class="panel">
 <h2>Вход администратора</h2>
@@ -121,29 +121,26 @@ $('loginBtn').onclick=async()=>{
   const data=await res.json();
   if(!res.ok)throw Error(data.error||'Не удалось войти.');
   sessionToken=data.token;sessionStorage.setItem('kino-admin-session',sessionToken);
-  $('adminPassword').value='';$('authStatus').textContent='Вы вошли. Можно публиковать фильмы в тестовую ветку.';
+  $('adminPassword').value='';$('authStatus').textContent='Вы вошли. Можно публиковать фильмы в основной каталог.';
  }catch(e){$('authStatus').textContent=e.message;}
 };
 $('logoutBtn').onclick=()=>{sessionToken='';sessionStorage.removeItem('kino-admin-session');$('authStatus').textContent='Вы вышли из редактора.';};
 $('publishBtn').onclick=async()=>{
  if(!items.length){$('status').textContent='Сначала добавьте хотя бы один фильм.';return;}
  if(!sessionToken){$('status').textContent='Сначала войдите в разделе «Вход администратора».';return;}
- if(items.length>30){$('status').textContent='За один раз можно опубликовать не более 30 фильмов.';return;}
- const seen=new Set();const repeated=[];
- items.forEach(m=>{if(seen.has(m.sourceUrl))repeated.push(m.title);seen.add(m.sourceUrl);});
- if(repeated.length){$('status').textContent='В подборке есть повторяющиеся ссылки: '+repeated.join(', ')+'. Уберите дубликаты.';return;}
- const names=items.map(m=>'• '+m.title).join('\n');
- if(!confirm('Опубликовать '+items.length+' фильм(ов) в тестовую ветку admin-publish-test?\n\n'+names+'\n\nВсе фильмы добавятся одним коммитом. Если хотя бы один уже есть в каталоге, ничего не будет опубликовано. Основной сайт не изменится.'))return;
- const btn=$('publishBtn');btn.disabled=true;btn.textContent='⏳ Публикуем…';
- $('status').textContent='Проверяем каталог и публикуем подборку одним коммитом. Не закрывайте страницу.';
- try{
-  const movies=items.map(item=>({title:item.title,year:item.year||'',genre:item.genre,sourceUrl:item.sourceUrl,embedUrl:item.embedUrl,poster:item.poster||''}));
-  const res=await fetch(API+'/publish',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({movies})});
-  const data=await res.json();
-  if(!res.ok)throw Error(data.error||'Ошибка публикации');
-  $('status').textContent='Готово! Опубликовано '+data.count+' фильм(ов) одним коммитом: '+(data.titles||[]).join(', ')+'. Основной сайт не изменён.';
- }catch(e){$('status').textContent=e.message;}
- finally{btn.disabled=false;btn.textContent='🚀 Опубликовать подборку в тестовый каталог';}
+ if(!confirm('Опубликовать '+items.length+' фильм(ов) в основной каталог сайта?'))return;
+ $('status').textContent='Публикуем… Не закрывайте страницу.';
+ let done=0;
+ for(const item of items){
+  try{
+   const res=await fetch(API+'/publish',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({movie:{title:item.title,year:item.year||'',genre:item.genre,sourceUrl:item.sourceUrl,embedUrl:item.embedUrl,poster:item.poster||''}})});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error||'Ошибка публикации');
+   done++;
+   $('status').textContent='Опубликовано: '+done+' из '+items.length+' — '+item.title;
+  }catch(e){$('status').textContent='Остановлено после '+done+' из '+items.length+'. '+item.title+': '+e.message;return;}
+ }
+ $('status').textContent='Готово! Опубликовано '+done+' фильм(ов) в основном каталоге сайта.';
 };
 if(sessionToken)$('authStatus').textContent='Сеанс сохранён в этой вкладке. Можно публиковать.';
 $('url').addEventListener('input',updatePreview);
