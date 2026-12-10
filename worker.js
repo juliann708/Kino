@@ -112,10 +112,10 @@ export default {
     const movies = [];
     for (const m of incoming) {
       if (!m || typeof m.title !== "string" || !m.title.trim() || m.title.length > 160 ||
-          typeof m.year !== "string" || (m.year !== "" && !/^\\d{4}$/.test(m.year)) ||
+          typeof m.year !== "string" || (m.year !== "" && !/^\d{4}$/.test(m.year)) ||
           !GENRES.has(m.genre) || typeof m.sourceUrl !== "string" || !allowedVideoUrl(m.sourceUrl) ||
           typeof m.embedUrl !== "string" || !allowedVideoUrl(m.embedUrl) ||
-          (m.poster && (typeof m.poster !== "string" || m.poster.length > 2000 || !/^https:\\/\\//i.test(m.poster)))) {
+          (m.poster && (typeof m.poster !== "string" || m.poster.length > 2000 || !/^https:\/\//i.test(m.poster)))) {
         return json({ error: "Проверьте название, год, жанр и ссылки на видео/постер." }, 400, origin);
       }
       if (seen.has(m.sourceUrl)) {
@@ -154,7 +154,7 @@ export default {
     if (!get.ok) return json({ error: "GitHub не смог прочитать index.html (" + get.status + ")." }, 502, origin);
     const file = await get.json();
     if (!file.content || !file.sha) return json({ error: "GitHub вернул неожиданный ответ." }, 502, origin);
-    const html = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\\s/g, "")), c => c.charCodeAt(0)));
+    const html = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g, "")), c => c.charCodeAt(0)));
 
     const duplicates = movies.filter(movie => html.includes(JSON.stringify(movie.sourceUrl)));
     if (duplicates.length) {
@@ -167,7 +167,7 @@ export default {
     const pos = html.indexOf(marker);
     if (pos < 0) return json({ error: "Не найден массив MOVIES в index.html. Файл не изменён." }, 500, origin);
     const insertAt = pos + marker.length;
-    const updated = html.slice(0, insertAt) + "\\n " + movies.map(movie => JSON.stringify(movie)).join(",\\n ") + "," + html.slice(insertAt);
+    const updated = html.slice(0, insertAt) + "\n " + movies.map(movie => JSON.stringify(movie)).join(",\n ") + "," + html.slice(insertAt);
 
     const put = await githubRequest(apiBase + "/" + path, env.GITHUB_TOKEN, {
       method: "PUT",
