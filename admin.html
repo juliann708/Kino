@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Управление фильмами</title>
+<style>
+:root{--bg:#101827;--panel:#1b2940;--gold:#f3bd55;--muted:#c3cede}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:17px Arial,system-ui,sans-serif}
+main{width:min(850px,100%);margin:auto;padding:18px}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 22px}h1{font-size:1.6rem;margin:0}h2{font-size:1.2rem;margin:0 0 14px}
+.panel{background:var(--panel);border:1px solid #344760;border-radius:20px;padding:18px;margin:16px 0}
+.note{color:var(--muted);font-size:.92rem;line-height:1.5}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;padding:14px;border:1px solid #718096;border-radius:12px;background:#fff;color:#172338;font:inherit}
+button,.button{border:0;border-radius:12px;padding:13px 16px;font:700 1rem Arial;cursor:pointer;background:var(--gold);color:#192235}
+button.secondary,.button.secondary{background:#e8f4fa;color:#17283d}
+button.danger{background:#713c46;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row button{flex:1}
+.item{border-top:1px solid #40516b;padding:13px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.item strong{display:block}.item small{color:var(--muted)}.item-actions{display:flex;gap:7px}.item-actions button{padding:9px 11px;font-size:.88rem}
+#status{margin-top:12px;color:#bce6c8;line-height:1.4}.preview{padding:12px;border-radius:12px;background:#263650;margin-top:12px;word-break:break-word}
+@media(max-width:520px){main{padding:13px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%}.item-actions button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header><button class="secondary" onclick="location.href='./index.html'">← На сайт</button><h1>🎬 Управление фильмами</h1></header>
+<div class="panel">
+<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Пока изменения сохраняются только в этом браузере и не попадают в общий каталог сайта. Для публикации можно выгрузить файл и передать его в каталог.</p>
+</div>
+<section class="panel">
+<h2 id="formTitle">Добавить фильм</h2>
+<form id="movieForm">
+<input type="hidden" id="editId">
+<label for="title">Название фильма *</label><input id="title" required maxlength="100" placeholder="Например, Интерстеллар">
+<label for="year">Год</label><input id="year" inputmode="numeric" maxlength="4" placeholder="2014">
+<label for="genre">Жанр</label><select id="genre"><option>Драмы</option><option>Комедии</option><option>Мелодрамы</option><option>Детективы</option><option>Приключения</option><option>Фантастика</option><option>Боевики</option><option>Военные</option><option>Сказки</option><option>Музыка</option><option>Документальные</option><option>Исторические</option><option>Мультфильмы</option></select>
+<label for="url">Ссылка на видео VK или RUTUBE *</label><input id="url" type="url" required placeholder="Вставьте ссылку на фильм">
+<label for="poster">Ссылка на постер (необязательно)</label><input id="poster" type="url" placeholder="https://...">
+<div class="preview" id="linkPreview">После вставки ссылки здесь появится распознанный источник.</div>
+<div class="row"><button type="submit" id="saveBtn">Сохранить фильм</button><button type="button" class="secondary" id="cancelBtn" hidden>Отмена</button></div>
+</form>
+<div id="status" role="status"></div>
+</section>
+<section class="panel">
+<h2>Моя подборка</h2>
+<div id="list" class="note">Пока нет добавленных фильмов.</div>
+<div class="row"><button id="exportBtn">⬇ Выгрузить JSON</button><button class="secondary" id="importBtn">⬆ Загрузить JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+<p class="note">Файл JSON — резервная копия подготовленных карточек. Сохраняйте его, чтобы не потерять подборку при смене браузера или устройства.</p>
+</section>
+</main>
+<script>
+const KEY='kino-admin-draft-v1';
+const $=id=>document.getElementById(id);
+let items=read();
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function identify(raw){
+ try{
+  const u=new URL(raw);const host=u.hostname.replace(/^www\./,'');
+  if(host==='vk.com'||host==='vkvideo.ru'||host.endsWith('.vk.com')||host.endsWith('.vkvideo.ru')){
+   let embed=raw;
+   if(host==='vk.com'&&u.pathname.startsWith('/video'))embed='https://vk.com/video_ext.php?'+u.searchParams.toString();
+   if(host==='vkvideo.ru'&&u.pathname.startsWith('/video'))embed='https://vkvideo.ru/video_ext.php?'+u.searchParams.toString();
+   if(!embed.includes('video_ext.php'))embed=raw;
+   return {provider:'VK',embedUrl:embed,sourceUrl:raw};
+  }
+  if(host==='rutube.ru'){
+   const m=raw.match(/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+   if(!m)throw Error('Не удалось распознать ID видео RUTUBE');
+   return {provider:'RUTUBE',embedUrl:'https://rutube.ru/play/embed/'+m[1]+'/',sourceUrl:raw};
+  }
+  throw Error('Пока поддерживаются ссылки только VK и RUTUBE');
+ }catch(e){throw Error(e.message||'Проверьте ссылку');}
+}
+function render(){
+ const box=$('list');if(!items.length){box.textContent='Пока нет добавленных фильмов.';return;}
+ box.innerHTML='';
+ items.forEach((m,i)=>{
+  const el=document.createElement('div');el.className='item';
+  const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=m.title;
+  const small=document.createElement('small');small.textContent=[m.year,m.genre,m.provider].filter(Boolean).join(' · ');
+  info.append(strong,small);
+  const actions=document.createElement('div');actions.className='item-actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>loadItem(i);
+  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить «'+m.title+'» из тестовой подборки?')){items.splice(i,1);persist();}};
+  actions.append(edit,del);el.append(info,actions);box.append(el);
+ });
+}
+function reset(){ $('movieForm').reset();$('editId').value='';$('formTitle').textContent='Добавить фильм';$('saveBtn').textContent='Сохранить фильм';$('cancelBtn').hidden=true;$('linkPreview').textContent='После вставки ссылки здесь появится распознанный источник.';}
+function loadItem(i){const m=items[i];$('editId').value=i;$('title').value=m.title;$('year').value=m.year||'';$('genre').value=m.genre;$('url').value=m.sourceUrl;$('poster').value=m.poster||'';$('formTitle').textContent='Редактировать фильм';$('saveBtn').textContent='Сохранить изменения';$('cancelBtn').hidden=false;updatePreview();window.scrollTo({top:0,behavior:'smooth'});}
+function updatePreview(){try{const p=identify($('url').value.trim());$('linkPreview').textContent='Источник: '+p.provider+' · Встраиваемая ссылка подготовлена.';}catch(e){$('linkPreview').textContent=$('url').value.trim()?e.message:'После вставки ссылки здесь появится распознанный источник.';}}
+$('url').addEventListener('input',updatePreview);
+$('movieForm').addEventListener('submit',e=>{
+ e.preventDefault();try{
+  const parsed=identify($('url').value.trim());const id=$('editId').value;
+  const m={title:$('title').value.trim(),year:$('year').value.trim(),genre:$('genre').value, type:'embed',embedUrl:parsed.embedUrl,sourceUrl:parsed.sourceUrl,provider:parsed.provider,poster:$('poster').value.trim()};
+  if(!m.title)throw Error('Введите название фильма');
+  if(id==='')items.unshift(m);else items[Number(id)]=m;
+  persist();reset();$('status').textContent='Карточка сохранена в тестовой подборке на этом устройстве.';
+ }catch(err){$('status').textContent=err.message;}
+});
+$('cancelBtn').onclick=reset;
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kino-admin-draft.json';a.click();URL.revokeObjectURL(a.href);
+ $('status').textContent='Файл подборки подготовлен.';
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error('В файле должен быть список фильмов.');items=data;persist();$('status').textContent='Подборка загружена.';}catch(err){$('status').textContent='Не удалось прочитать файл: '+err.message;}e.target.value='';
+};
+render();
+</script>
+</body>
+</html>
