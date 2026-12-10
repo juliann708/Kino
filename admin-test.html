@@ -20,7 +20,7 @@ button.danger{background:#713c46;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row button{flex:1}
 .item{border-top:1px solid #40516b;padding:13px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .item strong{display:block}.item small{color:var(--muted)}.item-actions{display:flex;gap:7px}.item-actions button{padding:9px 11px;font-size:.88rem}
-#status{margin-top:12px;color:#bce6c8;line-height:1.4}.preview{padding:12px;border-radius:12px;background:#263650;margin-top:12px;word-break:break-word}
+#status{margin-top:12px;color:#bce6c8;line-height:1.4}.preview{padding:12px;border-radius:12px;background:#263650;margin-top:12px;word-break:break-word}.player-wrap{display:none;margin-top:14px}.player-wrap.visible{display:block}.player-box{position:relative;width:100%;aspect-ratio:16/9;background:#080d16;border-radius:14px;overflow:hidden}.player-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.player-help{font-size:.9rem;color:var(--muted);line-height:1.45;margin:9px 0 0}
 @media(max-width:520px){main{padding:13px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%}.item-actions button{flex:1}}
 </style>
 </head>
@@ -40,6 +40,8 @@ button.danger{background:#713c46;color:#fff}
 <label for="url">Ссылка на видео VK или RUTUBE *</label><input id="url" type="url" required placeholder="Вставьте ссылку на фильм">
 <label for="poster">Ссылка на постер (необязательно)</label><input id="poster" type="url" placeholder="https://...">
 <div class="preview" id="linkPreview">После вставки ссылки здесь появится распознанный источник.</div>
+<div class="row"><button type="button" class="secondary" id="testBtn">▶ Проверить видео</button></div>
+<div class="player-wrap" id="playerWrap"><div class="player-box" id="playerBox"></div><p class="player-help">Если плеер не загрузился, проверьте ссылку и доступность видео. Некоторые ролики могут быть закрыты настройками автора или требовать входа в аккаунт.</p></div>
 <div class="row"><button type="submit" id="saveBtn">Сохранить фильм</button><button type="button" class="secondary" id="cancelBtn" hidden>Отмена</button></div>
 </form>
 <div id="status" role="status"></div>
@@ -61,15 +63,18 @@ function identify(raw){
  try{
   const u=new URL(raw);const host=u.hostname.replace(/^www\./,'');
   if(host==='vk.com'||host==='vkvideo.ru'||host.endsWith('.vk.com')||host.endsWith('.vkvideo.ru')){
-   let embed=raw;
-   if(host==='vk.com'&&u.pathname.startsWith('/video'))embed='https://vk.com/video_ext.php?'+u.searchParams.toString();
-   if(host==='vkvideo.ru'&&u.pathname.startsWith('/video'))embed='https://vkvideo.ru/video_ext.php?'+u.searchParams.toString();
-   if(!embed.includes('video_ext.php'))embed=raw;
+   let embed='';
+   if(u.pathname==='/video_ext.php') embed='https://'+host+'/video_ext.php?'+u.searchParams.toString();
+   else{
+    const m=u.pathname.match(/^\/video(-?\d+)_(\d+)/);
+    if(m) embed='https://'+(host.endsWith('vkvideo.ru')?'vkvideo.ru':'vk.com')+'/video_ext.php?oid='+m[1]+'&id='+m[2];
+   }
+   if(!embed) throw Error('Не удалось распознать номер видео VK. Нужна обычная ссылка вида vk.com/video-123_456.');
    return {provider:'VK',embedUrl:embed,sourceUrl:raw};
   }
-  if(host==='rutube.ru'){
-   const m=raw.match(/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
-   if(!m)throw Error('Не удалось распознать ID видео RUTUBE');
+  if(host==='rutube.ru'||host.endsWith('.rutube.ru')){
+   const m=u.pathname.match(/\/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+   if(!m)throw Error('Не удалось распознать ID видео RUTUBE. Нужна ссылка вида rutube.ru/video/...');
    return {provider:'RUTUBE',embedUrl:'https://rutube.ru/play/embed/'+m[1]+'/',sourceUrl:raw};
   }
   throw Error('Пока поддерживаются ссылки только VK и RUTUBE');
@@ -89,10 +94,13 @@ function render(){
   actions.append(edit,del);el.append(info,actions);box.append(el);
  });
 }
-function reset(){ $('movieForm').reset();$('editId').value='';$('formTitle').textContent='Добавить фильм';$('saveBtn').textContent='Сохранить фильм';$('cancelBtn').hidden=true;$('linkPreview').textContent='После вставки ссылки здесь появится распознанный источник.';}
+function clearPlayer(){ $('playerBox').innerHTML='';$('playerWrap').classList.remove('visible'); }
+function reset(){ clearPlayer();$('movieForm').reset();$('editId').value='';$('formTitle').textContent='Добавить фильм';$('saveBtn').textContent='Сохранить фильм';$('cancelBtn').hidden=true;$('linkPreview').textContent='После вставки ссылки здесь появится распознанный источник.';}
 function loadItem(i){const m=items[i];$('editId').value=i;$('title').value=m.title;$('year').value=m.year||'';$('genre').value=m.genre;$('url').value=m.sourceUrl;$('poster').value=m.poster||'';$('formTitle').textContent='Редактировать фильм';$('saveBtn').textContent='Сохранить изменения';$('cancelBtn').hidden=false;updatePreview();window.scrollTo({top:0,behavior:'smooth'});}
-function updatePreview(){try{const p=identify($('url').value.trim());$('linkPreview').textContent='Источник: '+p.provider+' · Встраиваемая ссылка подготовлена.';}catch(e){$('linkPreview').textContent=$('url').value.trim()?e.message:'После вставки ссылки здесь появится распознанный источник.';}}
+function updatePreview(){clearPlayer();try{const p=identify($('url').value.trim());$('linkPreview').textContent='Источник: '+p.provider+' · Встраиваемая ссылка подготовлена.';}catch(e){$('linkPreview').textContent=$('url').value.trim()?e.message:'После вставки ссылки здесь появится распознанный источник.';}}
+function testVideo(){try{const p=identify($('url').value.trim());const frame=document.createElement('iframe');frame.src=p.embedUrl;frame.title='Предпросмотр видео '+p.provider;frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';$('playerBox').replaceChildren(frame);$('playerWrap').classList.add('visible');$('status').textContent='Плеер '+p.provider+' загружен. Если видео доступно для встраивания, его можно запустить здесь.';}catch(e){clearPlayer();$('status').textContent=e.message;}}
 $('url').addEventListener('input',updatePreview);
+$('testBtn').onclick=testVideo;
 $('movieForm').addEventListener('submit',e=>{
  e.preventDefault();try{
   const parsed=identify($('url').value.trim());const id=$('editId').value;
