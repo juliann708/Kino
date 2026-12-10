@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Тестовый каталог — Домашний кинотеатр</title>
+<style>
+:root{--bg:#101827;--panel:#1b2940;--panel2:#243650;--gold:#f3bd55;--cream:#fff8e9;--muted:#c3cede;--blue:#8fd7ef}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,system-ui,sans-serif;font-size:18px}
+button,input{font:inherit}button{cursor:pointer}
+.wrap{width:min(1180px,100%);margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 22px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.35rem}.brand-icon{width:48px;height:48px;border-radius:15px;background:var(--gold);color:#192235;display:grid;place-items:center;font-size:1.6rem}
+.header-note{color:var(--muted);font-size:.95rem}
+.hero{background:linear-gradient(115deg,#273d5b,#18263c 62%,#443a2b);border:1px solid #40516b;border-radius:28px;padding:clamp(24px,5vw,52px);margin-bottom:24px;position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:5%;top:-35px;font-size:clamp(130px,24vw,260px);color:#fff;opacity:.055;pointer-events:none}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.05;margin:12px 0;max-width:720px}
+.hero p{color:#d8e1ed;max-width:620px;line-height:1.5;margin:0 0 24px;font-size:1.08rem}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.action{border:0;border-radius:16px;padding:17px 24px;font-weight:800;background:var(--gold);color:#192235;min-height:60px}
+.action.secondary{background:#e8f4fa;color:#17283d}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 34px;min-width:0;width:100%}
+.quick button{display:block;width:100%;min-width:0;max-width:100%;background:var(--panel);border:1px solid #344760;border-radius:20px;padding:20px;text-align:left;color:#fff;min-height:112px;overflow-wrap:anywhere}
+.quick strong,.quick span{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.quick strong{display:block;font-size:1.2rem;margin:8px 0 4px}.quick span{color:var(--muted);font-size:.9rem}.quick .ico{font-size:1.7rem}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 16px}
+h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:.95rem}
+.text-button{border:0;background:transparent;color:var(--gold);font-weight:700;padding:10px}
+.screen{display:none}.screen.on{display:block}
+.home.on{display:block}
+.top{display:flex;align-items:center;gap:14px;margin:8px 0 24px}.tv-filters{display:flex;gap:9px;overflow-x:auto;padding:3px 0 14px}.tv-filter{white-space:nowrap;border:1px solid #53647b;background:var(--panel);color:#fff;border-radius:999px;padding:11px 16px;font-weight:700}.tv-filter.active{background:var(--gold);border-color:var(--gold);color:#182438}
+.back{background:#f5f0e5;color:#182438;border:0;border-radius:14px;padding:14px 18px;font-weight:800}
+.searchbox{display:flex;gap:10px;margin:16px 0}
+.searchbox input{width:100%;min-width:0;background:#fff;color:#182438;border:2px solid #52647e;border-radius:15px;padding:16px 18px;font-size:1rem}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:3px 0 12px;scrollbar-width:thin}
+.chip{white-space:nowrap;border:1px solid #53647b;background:var(--panel);color:#fff;border-radius:999px;padding:11px 16px;font-weight:700}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#182438}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid #334760;border-radius:18px;overflow:hidden;text-align:left;padding:0;min-width:0;color:#fff;position:relative}
+.card img,.poster-placeholder{width:100%;aspect-ratio:3/4;object-fit:cover;display:flex}
+.poster-placeholder{align-items:flex-end;justify-content:center;padding:18px 12px;text-align:center;background:linear-gradient(145deg,#8b5e34,#253858 58%,#111827);position:relative;overflow:hidden}
+.card:nth-child(3n) .poster-placeholder{background:linear-gradient(145deg,#557c70,#26344b 60%,#111827)}
+.poster-placeholder:before{content:"✦";position:absolute;top:10%;font-size:5rem;opacity:.2}
+.poster-placeholder b{position:relative;font-size:1.25rem;line-height:1.15;text-shadow:0 2px 8px #000}
+.card-info{padding:12px}.card-title{font-weight:800;line-height:1.25;font-size:1rem}.card-meta{color:var(--muted);font-size:.82rem;margin-top:7px}.watch{color:var(--gold);font-weight:800;font-size:.9rem;margin-top:10px}
+.fav{position:absolute;right:9px;top:9px;width:42px;height:42px;border-radius:50%;border:0;background:#101827dc;color:#fff;font-size:1.35rem;z-index:1}.fav.selected{color:#ffcf61}
+.empty{padding:22px;border:1px dashed #53647b;border-radius:16px;color:var(--muted);line-height:1.5}
+.history-progress{height:6px;margin:10px 0 2px;background:#40516b;border-radius:9px;overflow:hidden}.history-progress span{display:block;height:100%;background:var(--gold);border-radius:9px}.history-note{color:var(--muted);font-size:.8rem;margin-top:6px}
+.tv-card{background:linear-gradient(135deg,#275274,#1b2940);min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px}
+.tv-logo{font-size:2.2rem;margin-bottom:8px}.tv-card .card-title{font-size:1.15rem}.tv-card .card-meta{margin-top:8px}
+.footer{color:#98a8bd;font-size:.85rem;line-height:1.5;padding:30px 0 12px}
+#player{position:fixed;inset:0;background:#000;display:none;z-index:10}#player.on{display:block}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#player video,#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.stream-start{position:relative;z-index:2;border:0;border-radius:18px;padding:20px 30px;min-height:64px;background:var(--gold);color:#192235;font-size:1.15rem;font-weight:800;box-shadow:0 8px 28px #0008}#player video{object-fit:contain}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.88));z-index:2}
+.bar button{flex:1;padding:16px 8px;border-radius:15px;font-size:.98rem;font-weight:800;background:var(--gold);color:#1b2a41}.bar .exit{background:#fff}.bar button:disabled{opacity:.48;cursor:not-allowed}.bar .utility{background:#dceaf4}
+#msg{position:absolute;top:38%;left:5%;right:5%;text-align:center;font-size:1.2rem;line-height:1.4;z-index:1;pointer-events:none}
+#player.iframe-mode .bar{background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#embedBack{display:none!important} #player.iframe-mode #embedBack{display:inline-flex!important} #embedFull{display:none!important} #player.iframe-mode #embedFull{display:inline-flex!important}
+#player.iframe-mode:not(.vk-mode) #btnBack,#player.iframe-mode:not(.vk-mode) #btnPlay,#player.iframe-mode:not(.vk-mode) #btnExit,#player.iframe-mode:not(.vk-mode) #btnMute,#player.iframe-mode:not(.vk-mode) #btnFull{display:none!important} #player.vk-mode #btnBack,#player.vk-mode #btnPlay,#player.vk-mode #btnMute,#player.vk-mode #btnExit,#player.vk-mode #btnFull{display:inline-flex!important} #player.vk-mode #embedBack,#player.vk-mode #embedFull{display:none!important} #player.vk-stream-mode #btnMute{display:inline-flex!important} #player.iframe-mode .bar{z-index:4;justify-content:center;gap:12px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.92))} #player.iframe-mode .bar button{flex:1;min-height:0;padding:16px 8px;font-size:.98rem;border-radius:15px}
+#player.iframe-mode iframe{top:68px;bottom:0;height:calc(100% - 68px)}
+#embedHeader{display:none;position:absolute;z-index:3;top:0;left:0;right:0;min-height:58px;padding:10px 14px;background:linear-gradient(#1b2a41,rgba(27,42,65,.82));align-items:center;gap:12px}
+#player.iframe-mode #embedHeader{display:flex}#embedTitle{font-size:1rem;font-weight:700;flex:1}#embedSource{display:none;color:#f3bd55;font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap}#player.iframe-mode #embedSource{display:inline-block}
+
+.tv-widget-wrap{width:100%;min-height:650px;background:#fff;border-radius:18px;overflow:hidden}.tv-widget{display:block;width:100%;height:700px;border:0;background:#fff}.tv-widget-note{color:var(--muted);font-size:.9rem;line-height:1.4;margin-top:12px}@media(orientation:landscape) and (max-height:520px){#player.iframe-mode #embedHeader{display:none}#player.iframe-mode iframe{top:0;height:100%;height:100dvh}#player.iframe-mode #stage{inset:0}}\n@media(max-width:620px){#player.iframe-mode .bar{gap:7px;padding-left:8px;padding-right:8px}#player.iframe-mode .bar button{flex:1 1 0;min-width:0;padding:12px 5px;font-size:.88rem}.tv-widget-wrap{width:100%;height:285px;min-height:0;overflow:hidden;position:relative}.tv-widget{width:840px;height:650px;max-width:none;transform:scale(.42);transform-origin:top left}.tv-widget-note{font-size:.85rem}.wrap{padding:14px}.header-note{display:none}.quick{grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}.quick button{width:100%;min-width:0;max-width:100%;min-height:86px;padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card-title{font-size:.93rem}.card-info{padding:10px}.hero{border-radius:22px}.top h1{font-size:1.5rem}.bar button{font-size:.95rem;padding:16px 5px}}
+.test-banner{padding:10px 14px;text-align:center;background:#7a2f20;color:#fff4e8;font-weight:800;font-size:14px;letter-spacing:.02em}\n</style>
+<script src="https://vk.com/js/api/videoplayer.js"></script>
+</head>
+<body>\n<div class="test-banner">ТЕСТОВЫЙ КАТАЛОГ · Это отдельная проверочная копия</div>
+<main class="wrap">
+<header><div class="brand"><div class="brand-icon">▶</div><span>Наш домашний кинотеатр</span></div><div class="header-note">Хорошего просмотра! 🍿</div></header>
+<section id="home" class="screen home on">
+  <div class="hero"><div class="eyebrow">Добро пожаловать</div><h1>Ваше любимое кино — в одном месте</h1><p>Выбирайте фильм по настроению или включайте телевизор. Всё просто и удобно.</p><div class="actions"><button class="action" data-go="movies">🎬 Смотреть фильмы</button><button class="action secondary" data-go="tv">📺 Смотреть ТВ</button><button class="action secondary" data-go="favorites">⭐ Избранное</button></div></div>
+  <div class="section-head"><div><h2>▶ Продолжить просмотр</h2><p>Фильмы, которые вы недавно смотрели</p></div><button class="text-button" id="clearHistory" type="button">Очистить</button></div>
+  <div class="grid" id="continueGrid"></div>
+  <div class="footer">Каталог постепенно пополняется. Доступность фильмов и трансляций зависит от источника и региона.</div>
+</section>
+<section id="movies" class="screen">
+  <div class="top"><button class="back" data-go="home">← На главную</button><h1>Каталог фильмов</h1></div>
+  <div class="searchbox"><input id="search" type="search" placeholder="🔎 Найти фильм по названию" aria-label="Найти фильм"></div>
+  <div id="genres" class="chips"></div>
+  <div class="section-head"><div><h2 id="catalogTitle">Все фильмы</h2><p>Выберите фильм для просмотра</p></div></div>
+  <div class="grid" id="movieGrid"></div>
+</section>
+<section id="favorites" class="screen">
+  <div class="top"><button class="back" data-go="home">← На главную</button><h1>Избранное</h1></div>
+  <p class="header-note">Здесь будут фильмы, отмеченные звёздочкой.</p><div class="grid" id="favoriteGrid"></div>
+</section>
+<section id="tv" class="screen">
+  <div class="top"><button class="back" data-go="home">← На главную</button><h1>Телевизор</h1></div>
+  <p class="header-note" style="margin-bottom:14px">Нажмите на список каналов, чтобы выбрать передачу. Список и просмотр откроются здесь, в нашем домашнем кинотеатре.</p>
+  <div id="tvFilters" class="tv-filters"></div><div class="grid" id="tvGrid"></div>
+  <p class="tv-widget-note">Если трансляция не запускается, это может быть связано с временной недоступностью эфира или региональными ограничениями.</p>
+</section>
+</main>
+<div id="player"><div id="embedHeader"><div id="embedTitle"></div><a id="embedSource" href="#" target="_blank" rel="noopener">Открыть на сайте источника ↗</a></div><div id="msg"></div><div id="stage"></div><div class="bar"><button class="exit" id="btnExit">← Назад</button><button id="btnBack">⏪ Назад на 30 секунд</button><button id="btnPlay">⏸ Пауза</button><button class="utility" id="btnMute">🔊 Звук</button><button class="utility" id="btnFull">⛶ На весь экран</button><button class="exit" id="embedBack">← Назад</button><button class="utility" id="embedFull" type="button" aria-label="На весь экран">⛶ Экран</button></div></div>
+<script>
+let vkPlayer=null;let vkPaused=false;let vkMuted=false;
+
+const MOVIES=[
+ {"title":"Царство небесное","year":"2005","genre":"Боевики","type":"vk","embedUrl":"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456240168&autoplay=1&js_api=1","sourceUrl":"https://vkvideo.ru/video-220018529_456240168","poster":"https://jewlife.ru/wp-content/uploads/2023/05/1611248-1629851.jpeg"},
+ {title:"Чапаев",year:"1934",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/3/35/1934_%D0%A7%D0%B0%D0%BF%D0%B0%D0%B5%D0%B2.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1934_%D0%A7%D0%B0%D0%BF%D0%B0%D0%B5%D0%B2.webm"},
+ {title:"Путёвка в жизнь",year:"1931",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/5/5f/1931_%D0%9F%D1%83%D1%82%D0%B5%D0%B2%D0%BA%D0%B0_%D0%B2_%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1931_%D0%9F%D1%83%D1%82%D0%B5%D0%B2%D0%BA%D0%B0_%D0%B2_%D0%B6%D0%B8%D0%B7%D0%BD%D1%8C.webm"},
+ {title:"Золотой ключик",year:"1939",genre:"Приключения",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/3/38/1939._%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B9_%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D0%BA.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1939._%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B9_%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D0%BA.webm"},
+ {title:"Волшебное зерно",year:"1941",genre:"Приключения",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/2/2e/1941_%D0%92%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D0%BD%D0%BE%D0%B5_%D0%B7%D0%B5%D1%80%D0%BD%D0%BE.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941_%D0%92%D0%BE%D0%BB%D1%88%D0%B5%D0%B1%D0%BD%D0%BE%D0%B5_%D0%B7%D0%B5%D1%80%D0%BD%D0%BE.webm"},
+ {title:"Суворов",year:"1941",genre:"Исторические",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/6/68/1941_%D0%A1%D1%83%D0%B2%D0%BE%D1%80%D0%BE%D0%B2.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941_%D0%A1%D1%83%D0%B2%D0%BE%D1%80%D0%BE%D0%B2.webm"},
+ {title:"Светлый путь",year:"1940",genre:"Комедии",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/0/05/1940_%D0%A1%D0%B2%D0%B5%D1%82%D0%BB%D1%8B%D0%B9_%D0%BF%D1%83%D1%82%D1%8C.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1940_%D0%A1%D0%B2%D0%B5%D1%82%D0%BB%D1%8B%D0%B9_%D0%BF%D1%83%D1%82%D1%8C.webm"},
+ {title:"Цирк",year:"1936",genre:"Комедии",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1936._Цирк.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1936._Цирк.webm"},
+ {title:"Волга-Волга",year:"1938",genre:"Комедии",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Волга-Волга._(1938).webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:Волга-Волга._(1938).webm"},
+ {title:"Новая Москва",year:"1938",genre:"Фантастика",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1938_Новая_Москва.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1938_Новая_Москва.webm"},
+ {title:"Александр Невский",year:"1938",genre:"Исторические",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1938._Александр_Невский.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1938._Александр_Невский.webm"}
+,
+ {title:"Жуковский",year:"1950",genre:"Исторические",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/9/95/%D0%96%D1%83%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%281950%29.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:%D0%96%D1%83%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%281950%29.webm"},
+ {title:"Разлом",year:"1952",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/6/6f/1952._%D0%A0%D0%B0%D0%B7%D0%BB%D0%BE%D0%BC.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1952._%D0%A0%D0%B0%D0%B7%D0%BB%D0%BE%D0%BC.webm"}
+,
+ {title:"Сибиряки",year:"1940",genre:"Приключения",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/a/a7/%D0%A1%D0%B8%D0%B1%D0%B8%D1%80%D1%8F%D0%BA%D0%B8_-_Siberians_%281940%29_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC_%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D1%82%D1%8C_%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B8%D0%B1%D0%B8%D1%80%D1%8F%D0%BA%D0%B8_-_Siberians_%281940%29_%D1%84%D0%B8%D0%BB%D1%8C%D0%BC_%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D1%82%D1%8C_%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD.webm"},
+ {title:"Салават Юлаев",year:"1941",genre:"Исторические",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/a/af/1941._%D0%A1%D0%B0%D0%BB%D0%B0%D0%B2%D0%B0%D1%82_%D0%AE%D0%BB%D0%B0%D0%B5%D0%B2.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941._%D0%A1%D0%B0%D0%BB%D0%B0%D0%B2%D0%B0%D1%82_%D0%AE%D0%BB%D0%B0%D0%B5%D0%B2.webm"},
+ {title:"Боксёры",year:"1941",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/9/9d/1941_%D0%91%D0%BE%D0%BA%D1%81%D0%B5%D1%80%D1%8B.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941_%D0%91%D0%BE%D0%BA%D1%81%D0%B5%D1%80%D1%8B.webm"},
+ {title:"Богдан Хмельницкий",year:"1941",genre:"Исторические",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/e/e4/1941_%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD_%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%BA%D0%B8%D0%B9.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941_%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD_%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%BA%D0%B8%D0%B9.webm"},
+ {title:"Валерий Чкалов",year:"1941",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/8/87/1941._%D0%92%D0%B0%D0%BB%D0%B5%D1%80%D0%B8%D0%B9_%D0%A7%D0%BA%D0%B0%D0%BB%D0%BE%D0%B2.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941._%D0%92%D0%B0%D0%BB%D0%B5%D1%80%D0%B8%D0%B9_%D0%A7%D0%BA%D0%B0%D0%BB%D0%BE%D0%B2.webm"},
+ {title:"Два друга",year:"1941",genre:"Приключения",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/a/ad/1941_%D0%94%D0%B2%D0%B0_%D0%B4%D1%80%D1%83%D0%B3%D0%B0.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1941_%D0%94%D0%B2%D0%B0_%D0%B4%D1%80%D1%83%D0%B3%D0%B0.webm"},
+ {title:"Римский-Корсаков",year:"1952",genre:"Драмы",type:"video",url:"https://upload.wikimedia.org/wikipedia/commons/d/dd/%D0%A0%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9_%D0%9A%D0%BE%D1%80%D1%81%D0%B0%D0%BA%D0%BE%D0%B2_%281953%29.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9_%D0%9A%D0%BE%D1%80%D1%81%D0%B0%D0%BA%D0%BE%D0%B2_%281953%29.webm"},
+ {title:"Золушка (цветная версия)",year:"1947",genre:"Сказки",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/%D0%97%D0%BE%D0%BB%D1%83%D1%88%D0%BA%D0%B0%20(1947)%20%D1%86%D0%B2%D0%B5%D1%82%D0%BD%D0%B0%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:%D0%97%D0%BE%D0%BB%D1%83%D1%88%D0%BA%D0%B0%20(1947)%20%D1%86%D0%B2%D0%B5%D1%82%D0%BD%D0%B0%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F.webm"},
+ {title:"Мы с Урала",year:"1944",genre:"Военные",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1944.%20%D0%9C%D1%8B%20%D1%81%20%D0%A3%D1%80%D0%B0%D0%BB%D0%B0.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1944.%20%D0%9C%D1%8B%20%D1%81%20%D0%A3%D1%80%D0%B0%D0%BB%D0%B0.webm"},
+ {title:"Русский вопрос",year:"1947",genre:"Драмы",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1947.%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1947.%20%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81.webm"},
+ {title:"Свет над Россией",year:"1947",genre:"Драмы",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/%D0%A1%D0%B2%D0%B5%D1%82%20%D0%BD%D0%B0%D0%B4%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B5%D0%B9.%20%D0%A5%D1%83%D0%B4%D0%BE%D0%B6%D0%B5%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2C%201947%20%D0%B3%D0%BE%D0%B4.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B2%D0%B5%D1%82%20%D0%BD%D0%B0%D0%B4%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B5%D0%B9.%20%D0%A5%D1%83%D0%B4%D0%BE%D0%B6%D0%B5%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%84%D0%B8%D0%BB%D1%8C%D0%BC%2C%201947%20%D0%B3%D0%BE%D0%B4.webm"},
+ {title:"Алмазы",year:"1947",genre:"Драмы",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1947.%20%D0%90%D0%BB%D0%BC%D0%B0%D0%B7%D1%8B.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1947.%20%D0%90%D0%BB%D0%BC%D0%B0%D0%B7%D1%8B.webm"},
+ {title:"Рядовой Александр Матросов",year:"1947",genre:"Военные",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1947.%20%D0%A0%D1%8F%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%20%D0%9C%D0%B0%D1%82%D1%80%D0%BE%D1%81%D0%BE%D0%B2.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1947.%20%D0%A0%D1%8F%D0%B4%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%20%D0%9C%D0%B0%D1%82%D1%80%D0%BE%D1%81%D0%BE%D0%B2.webm"},
+ {title:"Музыкальная история",year:"1940",genre:"Комедии",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1940.%20%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1940.%20%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F.webm"},
+ {title:"Концерт на экране",year:"1940",genre:"Музыка",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1940.%20%D0%9A%D0%BE%D0%BD%D1%86%D0%B5%D1%80%D1%82%20%D0%BD%D0%B0%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B5.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1940.%20%D0%9A%D0%BE%D0%BD%D1%86%D0%B5%D1%80%D1%82%20%D0%BD%D0%B0%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B5.webm"},
+ {title:"Освобождение",year:"1940",genre:"Документальные",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1940.%20%D0%9E%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1940.%20%D0%9E%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.webm"},
+ {title:"Тимур и его команда",year:"1940",genre:"Приключения",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1940%20%D0%A2%D0%B8%D0%BC%D1%83%D1%80%20%D0%B8%20%D0%B5%D0%B3%D0%BE%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%B0.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1940%20%D0%A2%D0%B8%D0%BC%D1%83%D1%80%20%D0%B8%20%D0%B5%D0%B3%D0%BE%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%B0.webm"},
+ {title:"Иван Грозный",year:"1944",genre:"Исторические",type:"video",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/1944%20%D0%98%D0%B2%D0%B0%D0%BD%20%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9.webm",sourceUrl:"https://commons.wikimedia.org/wiki/File:1944%20%D0%98%D0%B2%D0%B0%D0%BD%20%D0%93%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9.webm"}
+,
+ {title:"Модильяни",year:"2004",genre:"Драмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-67860517&id=456240242&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-67860517_456240242?list=cf938ee5e27e4f40d4"},
+ {title:"Один дома",year:"1990",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-114653103&id=456240295&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-114653103_456240295"},
+ {title:"Любовь и голуби",year:"1984",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-217157892&id=456242951&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-217157892_456242951"},
+ {title:"Королева бензоколонки",year:"1962",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-230342538&id=456239130&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-230342538_456239130"},
+ {title:"Чародеи",year:"1982",genre:"Сказки",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-60958526&id=456285196&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-60958526_456285196"},
+ {title:"В джазе только девушки",year:"1959",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-234297283&id=456243157&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-234297283_456243157"},
+ {title:"Близнецы",year:"1988",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-230698619&id=456239407&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-230698619_456239407"},
+ {title:"Маска",year:"1994",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-227853878&id=456239847&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-227853878_456239847"},
+ {title:"Крепкий орешек",year:"1988",genre:"Боевики",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-239564450&id=456239830&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-239564450_456239830"},
+ {title:"Мужчина по вызову",year:"1999",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-176397446&id=456243567&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-176397446_456243567"},
+ {title:"Реальная любовь",year:"2003",genre:"Мелодрамы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-45623687&id=456242395&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-45623687_456242395"},
+ {title:"Стажёр",year:"2015",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-230098113&id=456244677&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-230098113_456244677"}
+,
+ {title:"Приключения Буратино",year:"1975",genre:"Сказки",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-60958526&id=456280922&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-60958526_456280922"},
+ {title:"Приключения Электроника",year:"1979",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-60958526&id=456271196&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-60958526_456271196"},
+ {title:"Д'Артаньян и три мушкетёра",year:"1979",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-60958526&id=456264499&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-60958526_456264499"},
+ {title:"Трое в лодке, не считая собаки",year:"1979",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-208527607&id=456239354&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-208527607_456239354"},
+ {title:"Небесные ласточки",year:"1976",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-208527607&id=456239353&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-208527607_456239353"},
+ {title:"Двенадцать месяцев",year:"",genre:"Сказки",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456240446&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456240446"},
+ {title:"Индиана Джонс: В поисках утраченного ковчега",year:"1981",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456240366&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456240366"},
+ {title:"Унесённые ветром",year:"1939",genre:"Мелодрамы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456240343&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456240343"},
+ {title:"Красотка",year:"1990",genre:"Мелодрамы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456239832&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456239832"},
+ {title:"Свадьба",year:"1944",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456239647&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456239647"},
+ {title:"Седьмое путешествие Синдбада",year:"1958",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456239443&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456239443"},
+ {title:"Мумия",year:"1999",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-229729217&id=456239123&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-229729217_456239123"},
+ {title:"Анна и Король",year:"1999",genre:"Мелодрамы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220655667&id=456242364&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220655667_456242364"},
+ {title:"Последний из могикан",year:"1992",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220655667&id=456241830&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220655667_456241830"},
+ {title:"Книга джунглей: история Маугли",year:"1988",genre:"Приключения",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220655667&id=456241200&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220655667_456241200"},
+ {title:"Скрудж",year:"2026",genre:"Мультфильмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456249673&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220018529_456249673"},
+ {title:"Кит: во тьме глубин",year:"2026",genre:"Документальные",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456249671&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220018529_456249671"},
+ {title:"Вверх",year:"2019",genre:"Мультфильмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456249262&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220018529_456249262"},
+ {title:"Форрест Гамп",year:"1994",genre:"Драмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456249247&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220018529_456249247"},
+ {title:"Мальчишник в Вегасе",year:"2009",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-220018529&id=456249114&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-220018529_456249114"}
+];
+const CHANNELS=[
+ {title:"ОТР — прямой эфир",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/faa934385b83f9e8a92f5484defae5fa/?autoplay=true&autostartmute=true",sourceUrl:"https://rutube.ru/live/video/faa934385b83f9e8a92f5484defae5fa/"},
+ {title:"Россия 1",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/2742a3c42be661ea732705f80adb7bdd/",sourceUrl:"https://rutube.ru/live/video/2742a3c42be661ea732705f80adb7bdd/"},
+ {title:"ТНТ",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/546602986e6a424d74d594876ddb3f04/",sourceUrl:"https://rutube.ru/live/video/546602986e6a424d74d594876ddb3f04/"},
+ {title:"МУЗ-ТВ",category:"Музыка",embedUrl:"https://rutube.ru/play/embed/df6fe73494a26f74da51573fd97b9baa/",sourceUrl:"https://rutube.ru/live/video/df6fe73494a26f74da51573fd97b9baa/"},
+ {title:"Россия — Культура",category:"Культура",embedUrl:"https://rutube.ru/play/embed/d0c0d69362edfbe706cb82d973439bb5/",sourceUrl:"https://rutube.ru/live/video/d0c0d69362edfbe706cb82d973439bb5/"},
+ {title:"Телеканал Суббота!",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/310744c10a5809da38aa445c952976da/",sourceUrl:"https://rutube.ru/live/video/310744c10a5809da38aa445c952976da/"},
+ {title:"Звезда",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/5ab908fccfac5bb43ef2b1e4182256b0/",sourceUrl:"https://rutube.ru/live/video/5ab908fccfac5bb43ef2b1e4182256b0/"},
+ {title:"ЧЕ!",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/5bbff90167d1b1d88fda92376ec7a651/",sourceUrl:"https://rutube.ru/live/video/5bbff90167d1b1d88fda92376ec7a651/"},
+ {title:"РБК",category:"Новости",embedUrl:"https://rutube.ru/play/embed/88f6485ee28d56daf13302ac6fe3d931/",sourceUrl:"https://rutube.ru/live/video/88f6485ee28d56daf13302ac6fe3d931/"},
+ {title:"Россия 24",category:"Новости",embedUrl:"https://rutube.ru/play/embed/ad6ba2e9e587406b29978b861b7b7dd1/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/ad6ba2e9e587406b29978b861b7b7dd1/"},
+ {title:"Москва 24",category:"Новости",embedUrl:"https://rutube.ru/play/embed/ca70d39eba2e8771358bbcb4bfbad860/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/ca70d39eba2e8771358bbcb4bfbad860/"},
+ {title:"Телеканал 360",category:"Новости",embedUrl:"https://rutube.ru/play/embed/d14fcf59cb7d07a26c48ebc8c6565f44/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/d14fcf59cb7d07a26c48ebc8c6565f44/"},
+ {title:"FON TV",category:"Спорт",embedUrl:"https://rutube.ru/play/embed/73a6a9716be23b7683fb61b94f52729f/",sourceUrl:"https://rutube.ru/live/video/73a6a9716be23b7683fb61b94f52729f/"},
+ {title:"Волейбол",category:"Спорт",embedUrl:"https://rutube.ru/play/embed/cc1b56aa4955a144f324ad58998513bb/?autoplay=true&autostartmute=false",sourceUrl:"https://rutube.ru/live/video/cc1b56aa4955a144f324ad58998513bb/"},
+ {title:"ВХЛ",category:"Спорт",type:"vkstream",isLive:true,embedUrl:"https://vkvideo.ru/video_ext.php?oid=-150501268&id=456265079&autoplay=1&js_api=1",sourceUrl:"https://vksport.vkvideo.ru/video-150501268_456265079"},
+ {title:"Известия",category:"Новости",embedUrl:"https://rutube.ru/play/embed/3c47861a8b4b51639e41be092053b966/",sourceUrl:"https://rutube.ru/live/video/3c47861a8b4b51639e41be092053b966/"},
+ {title:"RUTUBE TV",category:"Кино и развлечения",embedUrl:"https://rutube.ru/play/embed/9ae8e8a6dc58bdad66190475f9872ecd/",sourceUrl:"https://rutube.ru/live/video/9ae8e8a6dc58bdad66190475f9872ecd/"},
+ {title:"СТС Love",category:"Развлекательные",embedUrl:"https://rutube.ru/play/embed/32dc45cf878497abe1c9695e228f039b/",sourceUrl:"https://rutube.ru/live/video/32dc45cf878497abe1c9695e228f039b/"},
+ {title:"ТВ-3",category:"Кино и сериалы",embedUrl:"https://rutube.ru/play/embed/7bf12d9c050f9a7ef3728db5730432ae/",sourceUrl:"https://rutube.ru/live/video/7bf12d9c050f9a7ef3728db5730432ae/"},
+ {title:"EPIC MEDIA",category:"Развлекательные",type:"vkstream",isLive:true,embedUrl:"https://vkvideo.ru/video_ext.php?oid=-116761790&id=456243626&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-116761790_456243626"},
+ {title:"Столото — прямые эфиры тиражей",category:"Лотереи",type:"standalone",pageUrl:"./stoloto.html",sourceUrl:"https://www.lotonews.ru/live/"}
+
+];;
+let activeTvCategory="Все";
+const $=id=>document.getElementById(id);
+let pendingItem=null,video=null,hlsInstance=null,saveTimer=null,iframeTimer=null,currentItem=null,iframePlayer=null;
+let activeGenre="Все",searchText="";
+const genres=["Все","Комедии","Мелодрамы","Драмы","Детективы","Приключения","Фантастика","Боевики","Военные","Сказки","Музыка","Документальные","Исторические","Мультфильмы"];
+const favorites=()=>{try{return JSON.parse(localStorage.getItem("kino-favorites")||"[]")}catch(e){return []}};
+const HISTORY_KEY="kino-watch-history";
+const watchHistory=()=>{try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch(e){return []}};
+function isMovie(item){return !!item&&MOVIES.some(m=>m.title===item.title);}
+function historyEntry(title){return watchHistory().find(x=>x.title===title)||null;}
+function saveMovieProgress(item,position=0,duration=0,completed=false){
+ if(!isMovie(item))return;
+ const old=historyEntry(item.title);
+ let list=watchHistory().filter(x=>x.title!==item.title);
+ const entry={title:item.title,position:Number.isFinite(position)?Math.max(0,position):0,duration:Number.isFinite(duration)?Math.max(0,duration):(old?.duration||0),completed:!!completed,updated:Date.now()};
+ list.unshift(entry);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,20)));}catch(e){}
+ renderContinue();
+}
+function saveCurrentProgress(){
+ if(!isMovie(currentItem))return;
+ if(video){
+  const d=Number.isFinite(video.duration)?video.duration:0,p=Number.isFinite(video.currentTime)?video.currentTime:0;
+  const done=d>0&&d-p<45;saveMovieProgress(currentItem,done?0:p,d,done);
+ }else if(vkPlayer&&currentItem.type==="vk"){
+  try{saveMovieProgress(currentItem,vkPlayer.getCurrentTime(),0,false);}catch(e){}
+ }
+}
+function renderContinue(){
+ const grid=$("continueGrid");if(!grid)return;grid.innerHTML="";
+ const entries=watchHistory().filter(e=>MOVIES.some(m=>m.title===e.title));
+ if(!entries.length){grid.innerHTML='<div class="empty">Здесь появятся фильмы, которые вы начали смотреть. Сайт постарается запомнить место остановки.</div>';return;}
+ entries.forEach(e=>{const m=MOVIES.find(x=>x.title===e.title);if(m)grid.appendChild(movieCard(m,e));});
+}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function show(name,push=true){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));if(push)history.pushState({v:name},"");window.scrollTo(0,0);if(name==="favorites")buildFavorites();}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+function movieCard(m,entry=null){const isFav=favorites().includes(m.title);const b=document.createElement("article");b.className="card"+(entry?" history-card":"");const pct=entry&&entry.duration?Math.min(100,Math.round(entry.position/entry.duration*100)):0;const label=entry?(entry.completed?"↻ Посмотреть снова":(entry.position>5?"▶ Продолжить просмотр":"▶ Открыть фильм")):"▶ Смотреть фильм";b.innerHTML='<button class="fav '+(isFav?"selected":"")+'" aria-label="Добавить в избранное">'+(isFav?"★":"☆")+'</button>'+(m.poster?'<img loading="lazy" alt="" src="'+esc(m.poster)+'">':'<div class="poster-placeholder"><b>'+esc(m.title)+'</b></div>')+'<div class="card-info"><div class="card-title">'+esc(m.title)+'</div><div class="card-meta">'+esc(m.year||"")+" · "+esc(m.genre||"")+'</div><div class="watch">'+label+'</div>'+(entry&&entry.duration?'<div class="history-progress"><span style="width:'+pct+'%"></span></div>':'')+(entry&&!entry.duration?'<div class="history-note">В истории просмотра</div>':'')+'</div>';
+b.querySelector(".fav").addEventListener("click",e=>{e.stopPropagation();let a=favorites();a=a.includes(m.title)?a.filter(x=>x!==m.title):[...a,m.title];localStorage.setItem("kino-favorites",JSON.stringify(a));buildMovies();if($("favorites").classList.contains("on"))buildFavorites();});
+b.addEventListener("click",()=>play(m));return b;}
+function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
+function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=document.createElement("button");b.className="chip"+(activeGenre===x?" active":"");b.textContent=x;b.addEventListener("click",()=>{activeGenre=x;buildGenres();buildMovies();});$("genres").appendChild(b);});}
+function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
+function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
+function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Смотреть эфир</div>';btn.addEventListener("click",()=>{if(c.type==="standalone"){location.href=c.pageUrl;return;}play({title:c.title,type:c.type||"embed",embedUrl:c.embedUrl,sourceUrl:c.sourceUrl});});g.appendChild(btn);});}
+function play(item){startPlayback(item);}
+function enterFullscreen(){const el=$("player");if(document.fullscreenElement){document.exitFullscreen?.();return;}if(el.requestFullscreen){el.requestFullscreen().catch(()=>{});}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();}}
+$("embedFull").addEventListener("click",enterFullscreen);
+$("embedBack").addEventListener("click",()=>history.back());
+function loadHls(cb){if(window.Hls){cb();return;}const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";s.onload=cb;s.onerror=()=>$("msg").textContent="Не удалось загрузить видеоплеер.";document.head.appendChild(s);}
+function startPlayback(item){saveCurrentProgress();currentItem=item;clearTimeout(iframeTimer);clearInterval(saveTimer);if(video){video.pause();video.removeAttribute("src");video.load();video=null;}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}$("player").classList.add("on");$("player").classList.remove("iframe-mode","vk-mode","vk-stream-mode");vkMuted=false;vkPaused=false;$("msg").textContent="Загрузка видео…";$("stage").innerHTML="";$("btnExit").onclick=()=>history.back();$("btnBack").style.display=$("btnPlay").style.display="";history.pushState({v:"player"},"");
+if(item.type==="archive"||item.type==="embed"||item.type==="vk"||item.type==="vkstream"){$("player").classList.add("iframe-mode");if(item.type==="vk")$("player").classList.add("vk-mode");if(item.type==="vkstream")$("player").classList.add("vk-stream-mode");$("embedTitle").textContent=item.title||"Просмотр";$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="none";if(item.type==="vk"){$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display="";$("btnBack").textContent="⏪ −30 сек";$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";} $("embedSource").href=item.sourceUrl||item.embedUrl;const startEmbed=()=>{if(iframePlayer)return;const frame=document.createElement("iframe");iframePlayer=frame;frame.allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share";frame.allowFullscreen=true;frame.title=item.title||"Видеоплеер";frame.scrolling="auto";let src=item.type==="archive"?"https://archive.org/embed/"+encodeURIComponent(item.id):item.embedUrl;
+if(item.type==="embed"&&src.includes("rutube.ru/"))src+=(src.includes("?")?"&":"?")+"autoplay=true&autostartmute=false";
+frame.src=src;
+frame.addEventListener("load",()=>{
+ clearTimeout(iframeTimer);$("msg").textContent="";
+ if((item.type==="vk"||item.type==="vkstream")&&window.VK&&VK.VideoPlayer){
+  try{
+   vkPlayer=VK.VideoPlayer(frame);
+   vkPlayer.on("inited",()=>{try{vkPlayer.setVolume(1);vkPlayer.unmute();if(item.type==="vk"){const saved=historyEntry(item.title);if(saved&&!saved.completed&&saved.position>10)vkPlayer.seek(saved.position);}vkPlayer.play();$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";if(item.type==="vk")saveTimer=setInterval(saveCurrentProgress,5000);}catch(e){}});
+  }catch(e){$("msg").textContent="Не удалось подключить управление VK-плеером.";}
+ }
+},{once:true});$("stage").innerHTML="";$("stage").appendChild(frame);if(isMovie(item))saveMovieProgress(item,0,0,false);iframeTimer=setTimeout(()=>{$("msg").textContent="Эфир долго не загружается. Можно попробовать открыть его напрямую."; $("player").classList.add("source-error");},15000);};const startBtn=document.createElement("button");startBtn.type="button";startBtn.className="stream-start";startBtn.textContent=item.type==="vk"?(item.isLive?"▶ Включить трансляцию":"▶ Включить фильм"):((item.sourceUrl||item.embedUrl||"").includes("mosfilm.ru")?"▶ Открыть фильм":"▶ Включить трансляцию");startBtn.addEventListener("click",startEmbed,{once:true});$("stage").appendChild(startBtn);$("msg").textContent="";return;}
+video=document.createElement("video");video.setAttribute("playsinline","");video.controls=false;video.autoplay=true;
+ if(isMovie(item)){const saved=historyEntry(item.title);video.addEventListener("loadedmetadata",()=>{if(saved&&!saved.completed&&saved.position>10&&saved.position<video.duration-10){try{video.currentTime=saved.position;}catch(e){}}saveTimer=setInterval(saveCurrentProgress,5000);});video.addEventListener("pause",saveCurrentProgress);}
+const isLive=item.type==="live";
+$("btnExit").textContent="← Назад";
+$("btnBack").style.display=isLive?"none":"";
+$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="";
+$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";
+$("stage").appendChild(video);
+const showStartButton=()=>{if(!video||$("stage").querySelector(".stream-start"))return;const b=document.createElement("button");b.type="button";b.className="stream-start";b.textContent="▶ Включить эфир";b.addEventListener("click",()=>{b.remove();video.play().then(()=>$("msg").textContent="").catch(()=>{$("msg").textContent="Не удалось запустить эфир. Попробуйте открыть его на сайте источника.";});},{once:true});$("stage").appendChild(b);};
+const tryPlay=()=>{if(!video)return;video.play().then(()=>$("msg").textContent="").catch(()=>{if(isLive){$("msg").textContent="Нажмите кнопку, чтобы включить эфир со звуком.";showStartButton();}else $("msg").textContent="Нажмите ▶ на видеоплеере.";});};
+if(isLive&&!video.canPlayType("application/vnd.apple.mpegurl"))loadHls(()=>{if(!video)return;if(Hls.isSupported()){hlsInstance=new Hls({enableWorker:true});hlsInstance.on(Hls.Events.MEDIA_ATTACHED,()=>{hlsInstance.loadSource(item.url);});hlsInstance.on(Hls.Events.MANIFEST_PARSED,()=>tryPlay());hlsInstance.on(Hls.Events.ERROR,(event,data)=>{if(data.fatal){$("msg").textContent="Не удалось загрузить эфир. Проверьте подключение или откройте источник напрямую.";}});hlsInstance.attachMedia(video);}else{video.src=item.url;tryPlay();}});
+else{video.src=item.url;tryPlay();}
+video.addEventListener("playing",()=>{$("msg").textContent="";const b=$("stage").querySelector(".stream-start");if(b)b.remove();});
+video.addEventListener("error",()=>$("msg").textContent="Не удалось воспроизвести видео. Источник может быть временно недоступен.");}
+function closePlayer(){saveCurrentProgress();clearTimeout(iframeTimer);if(document.fullscreenElement){try{document.exitFullscreen?.();}catch(e){}}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}currentItem=null;clearInterval(saveTimer);if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}if(video){video.pause();video.removeAttribute("src");video.load();video=null;}$("stage").innerHTML="";$("msg").textContent="";$("player").classList.remove("on","iframe-mode","vk-mode","vk-stream-mode","source-error");$("embedTitle").textContent="";$("embedSource").href="#";$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="";$("btnBack").disabled=false;$("btnBack").textContent="⏪ Назад на 30 секунд";$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";}
+$("btnExit").addEventListener("click",()=>history.back());$("btnPlay").addEventListener("click",()=>{if(currentItem&&currentItem.type==="vk"&&vkPlayer){try{if(vkPaused){vkPlayer.play();vkPaused=false;$("btnPlay").textContent="⏸ Пауза";}else{vkPlayer.pause();vkPaused=true;$("btnPlay").textContent="▶ Продолжить";}}catch(e){}}else if(video){if(video.paused){video.play();$("btnPlay").textContent="⏸ Пауза";}else{video.pause();$("btnPlay").textContent="▶ Продолжить";}}});$("btnBack").addEventListener("click",()=>{if(currentItem&&currentItem.type==="vk"&&vkPlayer){try{const t=vkPlayer.getCurrentTime();vkPlayer.seek(Math.max(0,t-30));}catch(e){}}else if(video&&currentItem&&(currentItem.type!=="live"||currentItem.dvr))video.currentTime=Math.max(0,video.currentTime-30);});$("btnMute").addEventListener("click",()=>{if(currentItem&&(currentItem.type==="vk"||currentItem.type==="vkstream")&&vkPlayer){try{if(vkMuted){vkPlayer.setVolume(1);vkPlayer.unmute();vkMuted=false;$("btnMute").textContent="🔊 Звук";}else{vkPlayer.mute();vkMuted=true;$("btnMute").textContent="🔇 Без звука";}}catch(e){}}else if(video){video.muted=!video.muted;$("btnMute").textContent=video.muted?"🔇 Без звука":"🔊 Звук";}});$("btnFull").addEventListener("click",enterFullscreen);
+window.addEventListener("popstate",()=>{if($("player").classList.contains("on")){closePlayer();document.activeElement?.blur?.();requestAnimationFrame(()=>window.scrollTo(0,0));}else show("home",false);});
+$("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(e){}renderContinue();});
+buildGenres();buildMovies();buildFavorites();buildTvFilters();buildTv();renderContinue();
+</script>
+</body>
+</html>
