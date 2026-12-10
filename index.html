@@ -259,7 +259,7 @@ frame.addEventListener("load",()=>{
  }
 },{once:true});$("stage").innerHTML="";$("stage").appendChild(frame);if(isMovie(item))saveMovieProgress(item,0,0,false);iframeTimer=setTimeout(()=>{$("msg").textContent="Эфир долго не загружается. Можно попробовать открыть его напрямую."; $("player").classList.add("source-error");},15000);};const startBtn=document.createElement("button");startBtn.type="button";startBtn.className="stream-start";startBtn.textContent=item.type==="vk"?(item.isLive?"▶ Включить трансляцию":"▶ Включить фильм"):((item.sourceUrl||item.embedUrl||"").includes("mosfilm.ru")?"▶ Открыть фильм":"▶ Включить трансляцию");startBtn.addEventListener("click",startEmbed,{once:true});$("stage").appendChild(startBtn);$("msg").textContent="";return;}
 video=document.createElement("video");video.setAttribute("playsinline","");video.controls=false;video.autoplay=true;
- if(isMovie(item)){const saved=historyEntry(item.title);video.addEventListener("loadedmetadata",()=>{if(saved&&!saved.completed&&saved.position>10&&saved.position<video.duration-10){try{video.currentTime=saved.position;}catch(e){}}});video.addEventListener("timeupdate",saveCurrentProgress);saveTimer=setInterval(saveCurrentProgress,5000);}
+ if(isMovie(item)){const saved=historyEntry(item.title);video.addEventListener("loadedmetadata",()=>{if(saved&&!saved.completed&&saved.position>10&&saved.position<video.duration-10){try{video.currentTime=saved.position;}catch(e){}}saveTimer=setInterval(saveCurrentProgress,5000);});video.addEventListener("pause",saveCurrentProgress);}
 const isLive=item.type==="live";
 $("btnExit").textContent="← Назад";
 $("btnBack").style.display=isLive?"none":"";
