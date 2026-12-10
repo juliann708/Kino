@@ -28,7 +28,7 @@ button.danger{background:#713c46;color:#fff}
 <main>
 <header><button class="secondary" onclick="location.href='./index.html'">← На сайт</button><h1>🎬 Управление фильмами</h1></header>
 <div class="panel">
-<p class="note"><b>Тестовый редактор.</b> Здесь можно подготовить карточки фильмов, проверить ссылки, редактировать и удалять записи. Публикация выполняется сразу в основной каталог сайта.</p>
+<p class="note">Здесь можно добавлять фильмы, проверять видео, редактировать карточки и публиковать их сразу в основной каталог сайта. Черновики сохраняются в этом браузере.</p>
 </div>
 <section class="panel">
 <h2>Вход администратора</h2>
@@ -57,8 +57,8 @@ button.danger{background:#713c46;color:#fff}
 <section class="panel">
 <h2>Моя подборка</h2>
 <div id="list" class="note">Пока нет добавленных фильмов.</div>
-<div class="row"><button id="publishBtn">🚀 Опубликовать подборку в тестовый каталог</button></div>
-<div class="row"><button id="publishExportBtn">📦 Подготовить для каталога</button><button class="secondary" id="exportBtn">⬇ Резервная копия</button><button class="secondary" id="importBtn">⬆ Загрузить JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+<div class="row"><button id="publishBtn">🚀 Опубликовать подборку на основной сайт</button></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">Дополнительные функции и резервные копии</summary><div class="row"><button id="publishExportBtn">📦 Подготовить JSON для ручного переноса</button><button class="secondary" id="exportBtn">⬇ Резервная копия</button><button class="secondary" id="importBtn">⬆ Загрузить JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div><p class="note">Обычно эти функции не нужны: для публикации используйте основную кнопку выше.</p></details>
 <p class="note">Файл JSON — резервная копия подготовленных карточек. Сохраняйте его, чтобы не потерять подборку при смене браузера или устройства.</p>
 </section>
 </main>
@@ -101,7 +101,7 @@ function render(){
   info.append(strong,small);
   const actions=document.createElement('div');actions.className='item-actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>loadItem(i);
-  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить «'+m.title+'» из тестовой подборки?')){items.splice(i,1);persist();}};
+  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>{if(confirm('Удалить «'+m.title+'» из локальной подборки?')){items.splice(i,1);persist();}};
   actions.append(edit,del);el.append(info,actions);box.append(el);
  });
 }
@@ -152,7 +152,7 @@ $('movieForm').addEventListener('submit',e=>{
   const m={title:$('title').value.trim(),year:$('year').value.trim(),genre:$('genre').value, type:'embed',embedUrl:parsed.embedUrl,sourceUrl:parsed.sourceUrl,provider:parsed.provider,poster:$('poster').value.trim()};
   if(!m.title)throw Error('Введите название фильма');
   if(id==='')items.unshift(m);else items[Number(id)]=m;
-  persist();reset();$('status').textContent='Карточка сохранена в тестовой подборке на этом устройстве.';
+  persist();reset();$('status').textContent='Карточка сохранена в локальной подборке на этом устройстве.';
  }catch(err){$('status').textContent=err.message;}
 });
 $('cancelBtn').onclick=reset;
