@@ -121,7 +121,8 @@ $('publishExportBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kino-movies-to-publish.json';a.click();URL.revokeObjectURL(a.href);
  $('status').textContent='Готов файл для переноса в основной каталог. Пришли его сюда — проверим и подготовим публикацию.';
-};\n$('exportBtn').onclick=()=>{
+};
+$('exportBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kino-admin-draft.json';a.click();URL.revokeObjectURL(a.href);
  $('status').textContent='Файл подборки подготовлен.';
