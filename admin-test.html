@@ -20,7 +20,7 @@ button.danger{background:#713c46;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row button{flex:1}
 .item{border-top:1px solid #40516b;padding:13px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .item strong{display:block}.item small{color:var(--muted)}.item-actions{display:flex;gap:7px}.item-actions button{padding:9px 11px;font-size:.88rem}
-#status{margin-top:12px;color:#bce6c8;line-height:1.4}.preview{padding:12px;border-radius:12px;background:#263650;margin-top:12px;word-break:break-word}.player-wrap{display:none;margin-top:14px}.player-wrap.visible{display:block}.player-box{position:relative;width:100%;aspect-ratio:16/9;background:#080d16;border-radius:14px;overflow:hidden}.player-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.player-help{font-size:.9rem;color:var(--muted);line-height:1.45;margin:9px 0 0}
+#status{margin-top:12px;color:#bce6c8;line-height:1.4}.preview{padding:12px;border-radius:12px;background:#263650;margin-top:12px;word-break:break-word}.player-wrap{display:none;margin-top:14px}.player-wrap.visible{display:block}.player-box{position:relative;width:100%;aspect-ratio:16/9;background:#080d16;border-radius:14px;overflow:hidden}.player-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.player-help{font-size:.9rem;color:var(--muted);line-height:1.45;margin:9px 0 0}.movie-card-preview{display:flex;gap:14px;align-items:center;max-width:430px;background:#263650;border:1px solid #40516b;border-radius:14px;padding:10px;margin-top:10px}.movie-card-preview img,.poster-placeholder{width:88px;height:124px;object-fit:cover;border-radius:8px;flex-shrink:0}.poster-placeholder{display:grid;place-items:center;background:#40516b;font-size:2rem}.card-preview-info b,.card-preview-info span{display:block}.card-preview-info b{font-size:1.05rem}.card-preview-info span{color:var(--muted);font-size:.9rem;margin-top:8px}
 @media(max-width:520px){main{padding:13px}.panel{padding:15px}.item{align-items:flex-start;flex-direction:column}.item-actions{width:100%}.item-actions button{flex:1}}
 </style>
 </head>
@@ -42,6 +42,7 @@ button.danger{background:#713c46;color:#fff}
 <div class="preview" id="linkPreview">После вставки ссылки здесь появится распознанный источник.</div>
 <div class="row"><button type="button" class="secondary" id="testBtn">▶ Проверить видео</button></div>
 <div class="player-wrap" id="playerWrap"><div class="player-box" id="playerBox"></div><p class="player-help">Если плеер не загрузился, проверьте ссылку и доступность видео. Некоторые ролики могут быть закрыты настройками автора или требовать входа в аккаунт.</p></div>
+<h2 style="margin-top:20px">Как будет выглядеть карточка</h2><div class="movie-card-preview" id="cardPreview"><div class="poster-placeholder">🎬</div><div class="card-preview-info"><b id="cardTitle">Название фильма</b><span id="cardMeta">Год · Жанр</span></div></div>
 <div class="row"><button type="submit" id="saveBtn">Сохранить фильм</button><button type="button" class="secondary" id="cancelBtn" hidden>Отмена</button></div>
 </form>
 <div id="status" role="status"></div>
@@ -95,11 +96,14 @@ function render(){
  });
 }
 function clearPlayer(){ $('playerBox').innerHTML='';$('playerWrap').classList.remove('visible'); }
-function reset(){ clearPlayer();$('movieForm').reset();$('editId').value='';$('formTitle').textContent='Добавить фильм';$('saveBtn').textContent='Сохранить фильм';$('cancelBtn').hidden=true;$('linkPreview').textContent='После вставки ссылки здесь появится распознанный источник.';}
-function loadItem(i){const m=items[i];$('editId').value=i;$('title').value=m.title;$('year').value=m.year||'';$('genre').value=m.genre;$('url').value=m.sourceUrl;$('poster').value=m.poster||'';$('formTitle').textContent='Редактировать фильм';$('saveBtn').textContent='Сохранить изменения';$('cancelBtn').hidden=false;updatePreview();window.scrollTo({top:0,behavior:'smooth'});}
+function reset(){ clearPlayer();$('movieForm').reset();$('editId').value='';$('formTitle').textContent='Добавить фильм';$('saveBtn').textContent='Сохранить фильм';$('cancelBtn').hidden=true;$('linkPreview').textContent='После вставки ссылки здесь появится распознанный источник.';updateCardPreview();}
+function loadItem(i){const m=items[i];$('editId').value=i;$('title').value=m.title;$('year').value=m.year||'';$('genre').value=m.genre;$('url').value=m.sourceUrl;$('poster').value=m.poster||'';$('formTitle').textContent='Редактировать фильм';$('saveBtn').textContent='Сохранить изменения';$('cancelBtn').hidden=false;updatePreview();updateCardPreview();window.scrollTo({top:0,behavior:'smooth'});}
 function updatePreview(){clearPlayer();try{const p=identify($('url').value.trim());$('linkPreview').textContent='Источник: '+p.provider+' · Встраиваемая ссылка подготовлена.';}catch(e){$('linkPreview').textContent=$('url').value.trim()?e.message:'После вставки ссылки здесь появится распознанный источник.';}}
+function updateCardPreview(){const title=$('title').value.trim()||'Название фильма';const meta=[$('year').value.trim(),$('genre').value].filter(Boolean).join(' · ');$('cardTitle').textContent=title;$('cardMeta').textContent=meta||'Год · Жанр';const box=$('cardPreview');const old=box.querySelector('img,.poster-placeholder');if(old)old.remove();const url=$('poster').value.trim();let visual;if(url){visual=document.createElement('img');visual.src=url;visual.alt='Постер '+title;visual.onerror=()=>{visual.replaceWith(makePlaceholder());};}else visual=makePlaceholder();box.insertBefore(visual,box.firstChild);}
+function makePlaceholder(){const d=document.createElement('div');d.className='poster-placeholder';d.textContent='🎬';return d;}
 function testVideo(){try{const p=identify($('url').value.trim());const frame=document.createElement('iframe');frame.src=p.embedUrl;frame.title='Предпросмотр видео '+p.provider;frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';$('playerBox').replaceChildren(frame);$('playerWrap').classList.add('visible');$('status').textContent='Плеер '+p.provider+' загружен. Если видео доступно для встраивания, его можно запустить здесь.';}catch(e){clearPlayer();$('status').textContent=e.message;}}
 $('url').addEventListener('input',updatePreview);
+['title','year','genre','poster'].forEach(id=>$(id).addEventListener('input',updateCardPreview));
 $('testBtn').onclick=testVideo;
 $('movieForm').addEventListener('submit',e=>{
  e.preventDefault();try{
