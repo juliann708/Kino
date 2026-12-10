@@ -106,7 +106,7 @@ export default {
     try { body = await request.json(); } catch { return json({ error: "Некорректный JSON." }, 400, origin); }
     const m = body && body.movie;
     if (!m || typeof m.title !== "string" || !m.title.trim() || m.title.length > 160 ||
-        typeof m.year !== "string" || !/^\d{4}$/.test(m.year) ||
+        typeof m.year !== "string" || (m.year !== "" && !/^\d{4}$/.test(m.year)) ||
         !GENRES.has(m.genre) || typeof m.sourceUrl !== "string" || !allowedVideoUrl(m.sourceUrl) ||
         typeof m.embedUrl !== "string" || !allowedVideoUrl(m.embedUrl) ||
         (m.poster && (typeof m.poster !== "string" || m.poster.length > 2000 || !/^https:\/\//i.test(m.poster)))) {
