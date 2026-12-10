@@ -132,8 +132,8 @@ $('publishBtn').onclick=async()=>{
  const seen=new Set();const repeated=[];
  items.forEach(m=>{if(seen.has(m.sourceUrl))repeated.push(m.title);seen.add(m.sourceUrl);});
  if(repeated.length){$('status').textContent='В подборке есть повторяющиеся ссылки: '+repeated.join(', ')+'. Уберите дубликаты.';return;}
- const names=items.map(m=>'• '+m.title).join('\\n');
- if(!confirm('Опубликовать '+items.length+' фильм(ов) в тестовую ветку admin-publish-test?\\n\\n'+names+'\\n\\nВсе фильмы добавятся одним коммитом. Если хотя бы один уже есть в каталоге, ничего не будет опубликовано. Основной сайт не изменится.'))return;
+ const names=items.map(m=>'• '+m.title).join('\n');
+ if(!confirm('Опубликовать '+items.length+' фильм(ов) в тестовую ветку admin-publish-test?\n\n'+names+'\n\nВсе фильмы добавятся одним коммитом. Если хотя бы один уже есть в каталоге, ничего не будет опубликовано. Основной сайт не изменится.'))return;
  const btn=$('publishBtn');btn.disabled=true;btn.textContent='⏳ Публикуем…';
  $('status').textContent='Проверяем каталог и публикуем подборку одним коммитом. Не закрывайте страницу.';
  try{
