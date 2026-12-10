@@ -246,7 +246,9 @@ const MOVIES=[
  {title:"Горько!",year:"2013",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-230004883&id=456239048&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-230004883_456239048"},
  {title:"Дурак",year:"2014",genre:"Драмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-233305174&id=456240967&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-233305174_456240967"},
  {title:"Бременские музыканты",year:"2023",genre:"Мультфильмы",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-219735132&id=456239703&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-219735132_456239703"},
- {title:"Гуляй, Вася!",year:"2016",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-204192817&id=456239798&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-204192817_456239798"}
+ {title:"Гуляй, Вася!",year:"2016",genre:"Комедии",type:"vk",embedUrl:"https://vkvideo.ru/video_ext.php?oid=-204192817&id=456239798&autoplay=1&js_api=1",sourceUrl:"https://vkvideo.ru/video-204192817_456239798"},
+ {title:"Холоп",year:"2019",genre:"Комедии",type:"external",sourceUrl:"https://vkvideo.ru/movies_serials/920808-kholop-2019"},
+ {title:"Любовь-морковь",year:"2007",genre:"Комедии",type:"external",sourceUrl:"https://vkvideo.ru/movies_serials/351740-lyubovmorkov-2007"}
 ];
 const CHANNELS=[
  {title:"ОТР — прямой эфир",category:"Эфирные каналы",embedUrl:"https://rutube.ru/play/embed/faa934385b83f9e8a92f5484defae5fa/?autoplay=true&autostartmute=true",sourceUrl:"https://rutube.ru/live/video/faa934385b83f9e8a92f5484defae5fa/"},
@@ -324,7 +326,7 @@ function buildGenres(){$("genres").innerHTML="";genres.forEach(x=>{const b=docum
 function buildFavorites(){const g=$("favoriteGrid");g.innerHTML="";const list=MOVIES.filter(m=>favorites().includes(m.title)).sort((a,b)=>movieCollator.compare(a.title,b.title));if(!list.length){g.innerHTML='<div class="empty">Пока ничего не добавлено. Нажмите ☆ на карточке фильма, чтобы сохранить его здесь.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
 function buildTvFilters(){const cats=["Все",...new Set(CHANNELS.map(c=>c.category))];$("tvFilters").innerHTML="";cats.forEach(cat=>{const btn=document.createElement("button");btn.className="tv-filter"+(activeTvCategory===cat?" active":"");btn.textContent=cat;btn.addEventListener("click",()=>{activeTvCategory=cat;buildTvFilters();buildTv();});$("tvFilters").appendChild(btn);});}
 function buildTv(){const g=$("tvGrid");g.innerHTML="";const list=CHANNELS.filter(c=>activeTvCategory==="Все"||c.category===activeTvCategory);list.forEach(c=>{const btn=document.createElement("button");btn.className="card tv-card";btn.innerHTML='<div class="tv-logo">📺</div><div class="card-title">'+esc(c.title)+'</div><div class="card-meta">▶ Смотреть эфир</div>';btn.addEventListener("click",()=>{if(c.type==="standalone"){location.href=c.pageUrl;return;}play({title:c.title,type:c.type||"embed",embedUrl:c.embedUrl,sourceUrl:c.sourceUrl});});g.appendChild(btn);});}
-function play(item){startPlayback(item);}
+function play(item){if(item.type==="external"){window.open(item.sourceUrl,"_blank","noopener");return;}startPlayback(item);}
 function enterFullscreen(){const el=$("player");if(document.fullscreenElement){document.exitFullscreen?.();return;}if(el.requestFullscreen){el.requestFullscreen().catch(()=>{});}else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();}}
 $("embedFull").addEventListener("click",enterFullscreen);
 $("embedBack").addEventListener("click",()=>history.back());
