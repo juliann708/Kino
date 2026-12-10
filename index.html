@@ -51,6 +51,7 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 .card-info{padding:12px}.card-title{font-weight:800;line-height:1.25;font-size:1rem}.card-meta{color:var(--muted);font-size:.82rem;margin-top:7px}.watch{color:var(--gold);font-weight:800;font-size:.9rem;margin-top:10px}
 .fav{position:absolute;right:9px;top:9px;width:42px;height:42px;border-radius:50%;border:0;background:#101827dc;color:#fff;font-size:1.35rem;z-index:1}.fav.selected{color:#ffcf61}
 .empty{padding:22px;border:1px dashed #53647b;border-radius:16px;color:var(--muted);line-height:1.5}
+.history-progress{height:6px;margin:10px 0 2px;background:#40516b;border-radius:9px;overflow:hidden}.history-progress span{display:block;height:100%;background:var(--gold);border-radius:9px}.history-note{color:var(--muted);font-size:.8rem;margin-top:6px}
 .tv-card{background:linear-gradient(135deg,#275274,#1b2940);min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px}
 .tv-logo{font-size:2.2rem;margin-bottom:8px}.tv-card .card-title{font-size:1.15rem}.tv-card .card-meta{margin-top:8px}
 .footer{color:#98a8bd;font-size:.85rem;line-height:1.5;padding:30px 0 12px}
@@ -77,6 +78,8 @@ h2{font-size:1.65rem;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);
 <header><div class="brand"><div class="brand-icon">▶</div><span>Наш домашний кинотеатр</span></div><div class="header-note">Хорошего просмотра! 🍿</div></header>
 <section id="home" class="screen home on">
   <div class="hero"><div class="eyebrow">Добро пожаловать</div><h1>Ваше любимое кино — в одном месте</h1><p>Выбирайте фильм по настроению или включайте телевизор. Всё просто и удобно.</p><div class="actions"><button class="action" data-go="movies">🎬 Смотреть фильмы</button><button class="action secondary" data-go="tv">📺 Смотреть ТВ</button><button class="action secondary" data-go="favorites">⭐ Избранное</button></div></div>
+  <div class="section-head"><div><h2>▶ Продолжить просмотр</h2><p>Фильмы, которые вы недавно смотрели</p></div><button class="text-button" id="clearHistory" type="button">Очистить</button></div>
+  <div class="grid" id="continueGrid"></div>
   <div class="footer">Каталог постепенно пополняется. Доступность фильмов и трансляций зависит от источника и региона.</div>
 </section>
 <section id="movies" class="screen">
@@ -199,10 +202,37 @@ let pendingItem=null,video=null,hlsInstance=null,saveTimer=null,iframeTimer=null
 let activeGenre="Все",searchText="";
 const genres=["Все","Комедии","Мелодрамы","Драмы","Детективы","Приключения","Фантастика","Боевики","Военные","Сказки","Музыка","Документальные","Исторические","Мультфильмы"];
 const favorites=()=>{try{return JSON.parse(localStorage.getItem("kino-favorites")||"[]")}catch(e){return []}};
+const HISTORY_KEY="kino-watch-history";
+const watchHistory=()=>{try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch(e){return []}};
+function isMovie(item){return !!item&&MOVIES.some(m=>m.title===item.title);}
+function historyEntry(title){return watchHistory().find(x=>x.title===title)||null;}
+function saveMovieProgress(item,position=0,duration=0,completed=false){
+ if(!isMovie(item))return;
+ const old=historyEntry(item.title);
+ let list=watchHistory().filter(x=>x.title!==item.title);
+ const entry={title:item.title,position:Number.isFinite(position)?Math.max(0,position):0,duration:Number.isFinite(duration)?Math.max(0,duration):(old?.duration||0),completed:!!completed,updated:Date.now()};
+ list.unshift(entry);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,20)));}catch(e){}
+ renderContinue();
+}
+function saveCurrentProgress(){
+ if(!isMovie(currentItem))return;
+ if(video){
+  const d=Number.isFinite(video.duration)?video.duration:0,p=Number.isFinite(video.currentTime)?video.currentTime:0;
+  const done=d>0&&d-p<45;saveMovieProgress(currentItem,done?0:p,d,done);
+ }else if(vkPlayer&&currentItem.type==="vk"){
+  try{saveMovieProgress(currentItem,vkPlayer.getCurrentTime(),0,false);}catch(e){}
+ }
+}
+function renderContinue(){
+ const grid=$("continueGrid");if(!grid)return;grid.innerHTML="";
+ const entries=watchHistory().filter(e=>MOVIES.some(m=>m.title===e.title));
+ if(!entries.length){grid.innerHTML='<div class="empty">Здесь появятся фильмы, которые вы начали смотреть. Сайт постарается запомнить место остановки.</div>';return;}
+ entries.forEach(e=>{const m=MOVIES.find(x=>x.title===e.title);if(m)grid.appendChild(movieCard(m,e));});
+}
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function show(name,push=true){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===name));if(push)history.pushState({v:name},"");window.scrollTo(0,0);if(name==="favorites")buildFavorites();}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
-function movieCard(m){const isFav=favorites().includes(m.title);const b=document.createElement("article");b.className="card";b.innerHTML='<button class="fav '+(isFav?"selected":"")+'" aria-label="Добавить в избранное">'+(isFav?"★":"☆")+'</button>'+(m.poster?'<img loading="lazy" alt="" src="'+esc(m.poster)+'">':'<div class="poster-placeholder"><b>'+esc(m.title)+'</b></div>')+'<div class="card-info"><div class="card-title">'+esc(m.title)+'</div><div class="card-meta">'+esc(m.year||"")+" · "+esc(m.genre||"")+'</div><div class="watch">▶ Смотреть фильм</div></div>';
+function movieCard(m,entry=null){const isFav=favorites().includes(m.title);const b=document.createElement("article");b.className="card"+(entry?" history-card":"");const pct=entry&&entry.duration?Math.min(100,Math.round(entry.position/entry.duration*100)):0;const label=entry?(entry.completed?"↻ Посмотреть снова":(entry.position>5?"▶ Продолжить просмотр":"▶ Открыть фильм")):"▶ Смотреть фильм";b.innerHTML='<button class="fav '+(isFav?"selected":"")+'" aria-label="Добавить в избранное">'+(isFav?"★":"☆")+'</button>'+(m.poster?'<img loading="lazy" alt="" src="'+esc(m.poster)+'">':'<div class="poster-placeholder"><b>'+esc(m.title)+'</b></div>')+'<div class="card-info"><div class="card-title">'+esc(m.title)+'</div><div class="card-meta">'+esc(m.year||"")+" · "+esc(m.genre||"")+'</div><div class="watch">'+label+'</div>'+(entry&&entry.duration?'<div class="history-progress"><span style="width:'+pct+'%"></span></div>':'')+(entry&&!entry.duration?'<div class="history-note">В истории просмотра</div>':'')+'</div>';
 b.querySelector(".fav").addEventListener("click",e=>{e.stopPropagation();let a=favorites();a=a.includes(m.title)?a.filter(x=>x!==m.title):[...a,m.title];localStorage.setItem("kino-favorites",JSON.stringify(a));buildMovies();if($("favorites").classList.contains("on"))buildFavorites();});
 b.addEventListener("click",()=>play(m));return b;}
 function buildMovies(){const g=$("movieGrid");g.innerHTML="";const list=MOVIES.filter(m=>(activeGenre==="Все"||m.genre===activeGenre)&&((m.title+" "+m.year).toLowerCase().includes(searchText)));$("catalogTitle").textContent=activeGenre==="Все"?"Все фильмы":activeGenre;if(!list.length){g.innerHTML='<div class="empty">Пока здесь нет фильмов. Каталог будет пополняться.</div>';return;}list.forEach(m=>g.appendChild(movieCard(m)));}
@@ -215,7 +245,7 @@ function enterFullscreen(){const el=$("player");if(document.fullscreenElement){d
 $("embedFull").addEventListener("click",enterFullscreen);
 $("embedBack").addEventListener("click",()=>history.back());
 function loadHls(cb){if(window.Hls){cb();return;}const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";s.onload=cb;s.onerror=()=>$("msg").textContent="Не удалось загрузить видеоплеер.";document.head.appendChild(s);}
-function startPlayback(item){currentItem=item;clearTimeout(iframeTimer);clearInterval(saveTimer);if(video){video.pause();video.removeAttribute("src");video.load();video=null;}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}$("player").classList.add("on");$("player").classList.remove("iframe-mode","vk-mode","vk-stream-mode");vkMuted=false;vkPaused=false;$("msg").textContent="Загрузка видео…";$("stage").innerHTML="";$("btnExit").onclick=()=>history.back();$("btnBack").style.display=$("btnPlay").style.display="";history.pushState({v:"player"},"");
+function startPlayback(item){saveCurrentProgress();currentItem=item;clearTimeout(iframeTimer);clearInterval(saveTimer);if(video){video.pause();video.removeAttribute("src");video.load();video=null;}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}$("player").classList.add("on");$("player").classList.remove("iframe-mode","vk-mode","vk-stream-mode");vkMuted=false;vkPaused=false;$("msg").textContent="Загрузка видео…";$("stage").innerHTML="";$("btnExit").onclick=()=>history.back();$("btnBack").style.display=$("btnPlay").style.display="";history.pushState({v:"player"},"");
 if(item.type==="archive"||item.type==="embed"||item.type==="vk"||item.type==="vkstream"){$("player").classList.add("iframe-mode");if(item.type==="vk")$("player").classList.add("vk-mode");if(item.type==="vkstream")$("player").classList.add("vk-stream-mode");$("embedTitle").textContent=item.title||"Просмотр";$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="none";if(item.type==="vk"){$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display="";$("btnBack").textContent="⏪ −30 сек";$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";} $("embedSource").href=item.sourceUrl||item.embedUrl;const startEmbed=()=>{if(iframePlayer)return;const frame=document.createElement("iframe");iframePlayer=frame;frame.allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share";frame.allowFullscreen=true;frame.title=item.title||"Видеоплеер";frame.scrolling="auto";let src=item.type==="archive"?"https://archive.org/embed/"+encodeURIComponent(item.id):item.embedUrl;
 if(item.type==="embed"&&src.includes("rutube.ru/"))src+=(src.includes("?")?"&":"?")+"autoplay=true&autostartmute=false";
 frame.src=src;
@@ -224,11 +254,12 @@ frame.addEventListener("load",()=>{
  if((item.type==="vk"||item.type==="vkstream")&&window.VK&&VK.VideoPlayer){
   try{
    vkPlayer=VK.VideoPlayer(frame);
-   vkPlayer.on("inited",()=>{try{vkPlayer.setVolume(1);vkPlayer.unmute();vkPlayer.play();$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";}catch(e){}});
+   vkPlayer.on("inited",()=>{try{vkPlayer.setVolume(1);vkPlayer.unmute();if(item.type==="vk"){const saved=historyEntry(item.title);if(saved&&!saved.completed&&saved.position>10)vkPlayer.seek(saved.position);}vkPlayer.play();$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";if(item.type==="vk")saveTimer=setInterval(saveCurrentProgress,5000);}catch(e){}});
   }catch(e){$("msg").textContent="Не удалось подключить управление VK-плеером.";}
  }
-},{once:true});$("stage").innerHTML="";$("stage").appendChild(frame);iframeTimer=setTimeout(()=>{$("msg").textContent="Эфир долго не загружается. Можно попробовать открыть его напрямую."; $("player").classList.add("source-error");},15000);};const startBtn=document.createElement("button");startBtn.type="button";startBtn.className="stream-start";startBtn.textContent=item.type==="vk"?(item.isLive?"▶ Включить трансляцию":"▶ Включить фильм"):((item.sourceUrl||item.embedUrl||"").includes("mosfilm.ru")?"▶ Открыть фильм":"▶ Включить трансляцию");startBtn.addEventListener("click",startEmbed,{once:true});$("stage").appendChild(startBtn);$("msg").textContent="";return;}
+},{once:true});$("stage").innerHTML="";$("stage").appendChild(frame);if(isMovie(item)&&item.type!=="vk")saveMovieProgress(item,0,0,false);iframeTimer=setTimeout(()=>{$("msg").textContent="Эфир долго не загружается. Можно попробовать открыть его напрямую."; $("player").classList.add("source-error");},15000);};const startBtn=document.createElement("button");startBtn.type="button";startBtn.className="stream-start";startBtn.textContent=item.type==="vk"?(item.isLive?"▶ Включить трансляцию":"▶ Включить фильм"):((item.sourceUrl||item.embedUrl||"").includes("mosfilm.ru")?"▶ Открыть фильм":"▶ Включить трансляцию");startBtn.addEventListener("click",startEmbed,{once:true});$("stage").appendChild(startBtn);$("msg").textContent="";return;}
 video=document.createElement("video");video.setAttribute("playsinline","");video.controls=false;video.autoplay=true;
+ if(isMovie(item)){const saved=historyEntry(item.title);video.addEventListener("loadedmetadata",()=>{if(saved&&!saved.completed&&saved.position>10&&saved.position<video.duration-10){try{video.currentTime=saved.position;}catch(e){}}});video.addEventListener("timeupdate",saveCurrentProgress);saveTimer=setInterval(saveCurrentProgress,5000);}
 const isLive=item.type==="live";
 $("btnExit").textContent="← Назад";
 $("btnBack").style.display=isLive?"none":"";
@@ -241,10 +272,11 @@ if(isLive&&!video.canPlayType("application/vnd.apple.mpegurl"))loadHls(()=>{if(!
 else{video.src=item.url;tryPlay();}
 video.addEventListener("playing",()=>{$("msg").textContent="";const b=$("stage").querySelector(".stream-start");if(b)b.remove();});
 video.addEventListener("error",()=>$("msg").textContent="Не удалось воспроизвести видео. Источник может быть временно недоступен.");}
-function closePlayer(){clearTimeout(iframeTimer);if(document.fullscreenElement){try{document.exitFullscreen?.();}catch(e){}}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}currentItem=null;clearInterval(saveTimer);if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}if(video){video.pause();video.removeAttribute("src");video.load();video=null;}$("stage").innerHTML="";$("msg").textContent="";$("player").classList.remove("on","iframe-mode","vk-mode","vk-stream-mode","source-error");$("embedTitle").textContent="";$("embedSource").href="#";$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="";$("btnBack").disabled=false;$("btnBack").textContent="⏪ Назад на 30 секунд";$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";}
+function closePlayer(){saveCurrentProgress();clearTimeout(iframeTimer);if(document.fullscreenElement){try{document.exitFullscreen?.();}catch(e){}}if(vkPlayer){try{vkPlayer.destroy();}catch(e){}vkPlayer=null;}if(iframePlayer){try{iframePlayer.remove();}catch(e){}iframePlayer=null;}currentItem=null;clearInterval(saveTimer);if(hlsInstance){hlsInstance.destroy();hlsInstance=null;}if(video){video.pause();video.removeAttribute("src");video.load();video=null;}$("stage").innerHTML="";$("msg").textContent="";$("player").classList.remove("on","iframe-mode","vk-mode","vk-stream-mode","source-error");$("embedTitle").textContent="";$("embedSource").href="#";$("btnBack").style.display=$("btnPlay").style.display=$("btnMute").style.display=$("btnFull").style.display="";$("btnBack").disabled=false;$("btnBack").textContent="⏪ Назад на 30 секунд";$("btnPlay").textContent="⏸ Пауза";$("btnMute").textContent="🔊 Звук";}
 $("btnExit").addEventListener("click",()=>history.back());$("btnPlay").addEventListener("click",()=>{if(currentItem&&currentItem.type==="vk"&&vkPlayer){try{if(vkPaused){vkPlayer.play();vkPaused=false;$("btnPlay").textContent="⏸ Пауза";}else{vkPlayer.pause();vkPaused=true;$("btnPlay").textContent="▶ Продолжить";}}catch(e){}}else if(video){if(video.paused){video.play();$("btnPlay").textContent="⏸ Пауза";}else{video.pause();$("btnPlay").textContent="▶ Продолжить";}}});$("btnBack").addEventListener("click",()=>{if(currentItem&&currentItem.type==="vk"&&vkPlayer){try{const t=vkPlayer.getCurrentTime();vkPlayer.seek(Math.max(0,t-30));}catch(e){}}else if(video&&currentItem&&(currentItem.type!=="live"||currentItem.dvr))video.currentTime=Math.max(0,video.currentTime-30);});$("btnMute").addEventListener("click",()=>{if(currentItem&&(currentItem.type==="vk"||currentItem.type==="vkstream")&&vkPlayer){try{if(vkMuted){vkPlayer.setVolume(1);vkPlayer.unmute();vkMuted=false;$("btnMute").textContent="🔊 Звук";}else{vkPlayer.mute();vkMuted=true;$("btnMute").textContent="🔇 Без звука";}}catch(e){}}else if(video){video.muted=!video.muted;$("btnMute").textContent=video.muted?"🔇 Без звука":"🔊 Звук";}});$("btnFull").addEventListener("click",enterFullscreen);
 window.addEventListener("popstate",()=>{if($("player").classList.contains("on")){closePlayer();document.activeElement?.blur?.();requestAnimationFrame(()=>window.scrollTo(0,0));}else show("home",false);});
-buildGenres();buildMovies();buildFavorites();buildTvFilters();buildTv();
+$("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(e){}renderContinue();});
+buildGenres();buildMovies();buildFavorites();buildTvFilters();buildTv();renderContinue();
 </script>
 </body>
 </html>
