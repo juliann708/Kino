@@ -61,6 +61,15 @@ button.danger{background:#713c46;color:#fff}
 <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">Дополнительные функции и резервные копии</summary><div class="row"><button id="publishExportBtn">📦 Подготовить JSON для ручного переноса</button><button class="secondary" id="exportBtn">⬇ Резервная копия</button><button class="secondary" id="importBtn">⬆ Загрузить JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden></div><p class="note">Обычно эти функции не нужны: для публикации используйте основную кнопку выше.</p></details>
 <p class="note">Файл JSON — резервная копия подготовленных карточек. Сохраняйте его, чтобы не потерять подборку при смене браузера или устройства.</p>
 </section>
+
+<section class="panel" id="publishedPanel">
+<h2>Опубликованные фильмы</h2>
+<p class="note">Здесь находятся фильмы, которые уже добавлены в основной каталог сайта. Удаление сразу убирает фильм с сайта.</p>
+<label for="publishedSearch">Найти фильм</label>
+<input id="publishedSearch" type="search" placeholder="Введите название фильма">
+<div class="row"><button id="refreshPublished" type="button" class="secondary">↻ Обновить список</button></div>
+<div id="publishedList" class="note" style="margin-top:12px">Нажмите «Обновить список».</div>
+</section>
 </main>
 <script>
 const KEY='kino-admin-draft-v1';
@@ -142,6 +151,49 @@ $('publishBtn').onclick=async()=>{
  }
  $('status').textContent='Готово! Опубликовано '+done+' фильм(ов) в основном каталоге сайта.';
 };
+
+let publishedItems=[];
+async function loadPublished(){
+ if(!sessionToken){$('publishedList').textContent='Сначала войдите в редактор.';return;}
+ $('publishedList').textContent='Загружаем опубликованные фильмы…';
+ try{
+  const res=await fetch(API+'/list',{method:'POST',headers:{'Authorization':'Bearer '+sessionToken}});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error||'Не удалось загрузить список.');
+  publishedItems=Array.isArray(data.movies)?data.movies:[];
+  renderPublished();
+ }catch(e){$('publishedList').textContent=e.message;}
+}
+function renderPublished(){
+ const box=$('publishedList');box.innerHTML='';
+ const q=$('publishedSearch').value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const shown=publishedItems.filter(m=>(m.title||'').toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q));
+ if(!shown.length){box.textContent=q?'Ничего не найдено.':'В опубликованном каталоге пока нет фильмов.';return;}
+ shown.forEach(m=>{
+  const row=document.createElement('div');row.className='item';
+  const info=document.createElement('div');const title=document.createElement('strong');
+  title.textContent=m.title||'Без названия';
+  const small=document.createElement('small');small.textContent=[m.year,m.genre].filter(Boolean).join(' · ');
+  info.append(title,small);
+  const actions=document.createElement('div');actions.className='item-actions';
+  const del=document.createElement('button');del.className='danger';del.textContent='Удалить';
+  del.onclick=async()=>{
+   const label=(m.title||'Без названия')+(m.year?' ('+m.year+')':'');
+   if(!confirm('Удалить «'+label+'» из основного каталога? Это действие нельзя отменить.'))return;
+   del.disabled=true;del.textContent='Удаляем…';
+   try{
+    const res=await fetch(API+'/delete',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionToken},body:JSON.stringify({sourceUrl:m.sourceUrl,title:m.title,year:m.year||''})});
+    const data=await res.json();if(!res.ok)throw Error(data.error||'Не удалось удалить фильм.');
+    $('status').textContent='Фильм «'+label+'» удалён из основного каталога.';
+    await loadPublished();
+   }catch(e){alert(e.message);del.disabled=false;del.textContent='Удалить';}
+  };
+  actions.append(del);row.append(info,actions);box.append(row);
+ });
+}
+$('refreshPublished').onclick=loadPublished;
+$('publishedSearch').addEventListener('input',renderPublished);
+
 if(sessionToken)$('authStatus').textContent='Сеанс сохранён в этой вкладке. Можно публиковать.';
 $('url').addEventListener('input',updatePreview);
 ['title','year','genre','poster'].forEach(id=>$(id).addEventListener('input',updateCardPreview));
