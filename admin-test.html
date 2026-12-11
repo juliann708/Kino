@@ -130,7 +130,7 @@ $('loginBtn').onclick=async()=>{
   const data=await res.json();
   if(!res.ok)throw Error(data.error||'Не удалось войти.');
   sessionToken=data.token;sessionStorage.setItem('kino-admin-session',sessionToken);
-  $('adminPassword').value='';$('authStatus').textContent='Вы вошли. Можно публиковать фильмы в основной каталог.';
+  $('adminPassword').value='';$('authStatus').textContent='Вы вошли. Можно публиковать фильмы в основной каталог.';loadPublished();
  }catch(e){$('authStatus').textContent=e.message;}
 };
 $('logoutBtn').onclick=()=>{sessionToken='';sessionStorage.removeItem('kino-admin-session');$('authStatus').textContent='Вы вышли из редактора.';};
@@ -194,7 +194,7 @@ function renderPublished(){
 $('refreshPublished').onclick=loadPublished;
 $('publishedSearch').addEventListener('input',renderPublished);
 
-if(sessionToken)$('authStatus').textContent='Сеанс сохранён в этой вкладке. Можно публиковать.';
+if(sessionToken){$('authStatus').textContent='Сеанс сохранён в этой вкладке. Можно публиковать.';loadPublished();}
 $('url').addEventListener('input',updatePreview);
 ['title','year','genre','poster'].forEach(id=>$(id).addEventListener('input',updateCardPreview));
 $('testBtn').onclick=testVideo;
